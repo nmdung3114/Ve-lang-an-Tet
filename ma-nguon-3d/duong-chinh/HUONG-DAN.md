@@ -50,3 +50,18 @@ Không để người hoặc vật đứng che sát máy quay (ẩn khi cách < 
 - `k.luu(ham, dau)`: ghi mốc để nút Quay lại lùi. `dau=true` là mốc đầu một chặng (gọi ngay khi vừa vào chặng), bỏ trống là mốc trước một việc (gọi ngay trước khi làm). `ham` phải đưa cảnh về đúng lúc đó. Khung tự xoá mốc khi vào đoạn mới. Đoạn phức tạp có thể tự viết `lui()` trả true/false.
 - `taikhoan.js`: `nay()` người đang chơi `{ten,tien}`, `cong(n)` thêm xu vào ví, `bang()` mở bảng chọn người.
 - Góc trên trái có bản đồ tròn 94 px, cạnh nó là nút Quay lại; chữ `k.gio` nằm dưới nút. Đừng đặt gì vào đó.
+
+## Bổ sung 30/12/2026 (bản nâng cấp lớn)
+- **Đóng gói:** `npm i` trong thư mục này một lần (three, esbuild), rồi `bash dong.sh`. Ra `index.html` (để thử) và `phathanh.html` (để phát hành).
+- **Mở chương trong lúc thử:** `L.mo(N)` với N từ 1 đến 16. `L.GN.dat(1|3)` đổi góc nhìn. `L.DTD.S` là vị trí người chơi (x, z), `L.den1(s,d,yawĐộ)` dịch chuyển.
+- **Người chơi đi theo toạ độ thế giới** (`di_tu_do.js`), không còn bị khoá vào dải đường. Tường và cây tự dò; muốn khai thêm thì dùng `dang_ky.js`:
+  - `NEN` mặt cao (cầu, bậc, sàn), `NUOC` vùng nước, `CHAN` vật chặn, `KHONG_CHAN` lối luôn qua được. Đồ nhỏ không muốn chặn: đặt `userData.khongChan=true`.
+  - `VIEC` nút việc khi đi dạo, `VONG` mục trong vòng tùy chọn, `CAI_DAT` mục cài đặt, `NOI_THEM` địa danh, `MOI_KHUNG` hàm gọi mỗi khung.
+- **Tuyến 4** Phố Mới s = 3000 + mét, **tuyến 5** cuối làng ra vành đai s = 4000 + mét.
+- **Dựng cảnh theo khu:** `lang_trai.js`, `lang_phai.js`, `lang_bo_kia.js` (đường làng), `nha_cho*.js` (chợ), `nghia_trang_ls.js`, `cuoi_lang.js`, `cau_tre.js`, `du_tre.js`, `uy_ban.js`, `den_dong.js`. Bảng nhà đối chiếu ảnh: `BANG-NHA.md`, `BANG-NHA-CHO.md`.
+- **Đồ vật dùng chung:** `do_vat.js` (xe, chậu cây, bàn ghế nhựa, cốc nước, điếu cày…). `voiMuc(1, …)` dựng bản nhẹ cho đồ đứng xa.
+- **Nhân vật chính:** `nhan_vat.js`, `quan_ao.js` (đồ mặc), `do_cam.js` (đồ cầm), `tu_do.js` (tủ đồ), `thuoc_la.js`.
+- **Sâm lốc:** `sam_loc_luat.js` luật, `sam_loc_may.js` máy đánh, `sam_loc.js` bàn chơi. Kiểm luật: `node kiem_sam_loc.mjs`.
+- **Mở chương:** thêm cảnh máy quay trong `mo_chuong_ds.js`; làm lại ảnh bìa bằng `lam_bia.py`.
+- **Toàn cảnh:** `toancanh*.js` tự lấy nhà, cây từ cảnh thật nên đổi làng thì toàn cảnh đổi theo.
+- Tệp `*.cu.js`, `*.v2.js`, `gd.js` là bản cũ giữ lại, không được đóng gói.

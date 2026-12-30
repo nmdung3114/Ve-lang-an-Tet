@@ -1,6 +1,6 @@
 // Đoạn "Mời các cụ": một buổi chiều nắng giáp Tết ra Cồn Chùa mời gia tiên về ăn Tết
 import*as D from'./main.js'
-import{Khoi,dungKhoi,mMin,Nguoi,tayMinh,taoKich,taoQuang,taoTieng,kep,em,tron,goc}from'./c3_chung.js'
+import{chanBuoc,Khoi,dungKhoi,mMin,Nguoi,tayMinh,taoKich,taoQuang,taoTieng,kep,em,tron,goc}from'./c3_chung.js'
 import*as N from'./c4_nha.js'
 import*as S from'./c8_dong.js'
 const{T,PI,V,sc}=D,{MO,BEN,BAN,YP,DUONG}=S,GOC=V(-355,.36,272),QG=new T.Quaternion().setFromAxisAngle(V(0,1,0),-PI*.75),QN=QG.clone().invert(),id=i=>document.getElementById(i)
@@ -8,7 +8,7 @@ export const tao=k=>{const K=taoKich(k),kt=taoTieng(k),{DT}=k,G=new T.Group(),ND
 let xong=0,troi,nha=null,quang,tay,an=[],luu=null,nhaBat=false,KH=[],khac=[],CO=[],LA=[],la,chop=0
 const W=p=>p.clone().applyQuaternion(QG).add(GOC),VN=p=>p.clone().sub(GOC).applyQuaternion(QN) // khung cồn <-> thế giới
 // chân bước có gối cho lúc đi đường
-const chanDi=p=>{const q=p.o.quan||'#2b3142',gi=p.o.giay||'#3a2f2a',m=f=>{const x=new T.Mesh(f.gop(),mMin);x.castShadow=true;return x};p.cd=[-1,1].map(s=>{const a=new T.Group(),b=new T.Group();a.position.set(s*.095,.92,0);a.add(m(new Khoi().ong([0,0,0],[0,-.42,0],.092,.068,q,10).o(0,-.42,0,.068,q,[1,1,1],9)));b.position.y=-.42;b.add(m(new Khoi().ong([0,0,0],[0,-.43,0],.066,.05,q,10).o(0,-.45,.055,.055,gi,[.9,.75,1.9],10)));a.add(b);a.g=b;p.g.add(a);return a});const h=m(new Khoi().o(0,.92,-.005,.15,q,[1.05,.75,.7],12));p.g.add(h);p.cd.push(h)}
+const chanDi=chanBuoc
 const buocChan=(p,d,t)=>{for(const c of p.cd)c.visible=d;if(p.ch.dung)p.ch.dung.visible=!d&&p.tu==='dung';if(!d)return;const f=t*(5.4/p.k);for(const i of[0,1]){const a=f+i*PI;p.cd[i].rotation.x=-Math.sin(a)*.46;p.cd[i].g.rotation.x=.12+.75*Math.max(0,Math.cos(a+.35))}p.g.position.y=p.y0+Math.abs(Math.cos(f))*.02;if(!p.cam0)p.tay(0,-.25,-.03,.06+.2*Math.sin(f));if(!p.cam1)p.tay(1,.25,-.03,.06-.2*Math.sin(f))}
 const them=(t,m,x=0,y=0,z=0,ry=0)=>{m.position.set(x,y,z);m.rotation.y=ry;ND.add(m);o[t]=m;return m}
 const dung=()=>{troi=sc.children.find(m=>m.isMesh&&m.material.isShaderMaterial&&m.geometry.type==='SphereGeometry');them('dong',S.conChua(DT));o.mo=S.moNha();ND.add(o.mo);them('ben',S.moBen(),BEN.x,0,BEN.z)
@@ -123,5 +123,5 @@ buoc(dt){if(!G.visible)return;const t=k.gioU.value;K.buoc(dt);if(!G.visible||!cB
  o.nMo.het(het);o.nMo2.het(het);if(o.nTay.visible&&ganNen>0)dom(o.nTay,che==='cham1'?1:3,ganNen);kh(o.kTay,o.nTay.visible&&khoiTay>0,.55,.1,.4)
  if(nhaBat){o.kBen.visible=o.kVang.visible=false;if(o.nNha.visible)dom(o.nNha,3,1);kh(o.kMo,o.nNha.visible,.7,.14,.4)}else{if(o.nChung.visible)dom(o.nChung,3,1);if(o.nMo2.visible)dom(o.nMo2,3,1);if(o.nMo.visible)dom(o.nMo,3,1);kh(o.kMo,o.nMo.visible,1.1,.2,.42);if(o.nBen.visible)dom(o.nBen,1,1);kh(o.kBen,o.nBen.visible,.8,.13,.4);kh(o.kVang,luaV>.05,2.1,.6,.3*kep(luaV*2),V(o.lo.position.x,YP+.44,o.lo.position.z));if(luaV>.05)quang.dat(j++,V(o.lo.position.x,YP+.3,o.lo.position.z),'#ff7a20',.75*luaV+.15,.3+.04*Math.sin(t*11))}
  for(const a of TAN){a.t-=dt;a.v.x+=Math.sin(t*8+a.v.z*30)*dt*.6;a.p.addScaledVector(a.v,dt);if(a.t>0&&j<39)quang.dat(j++,a.p,'#ff8a2a',.025,Math.min(1.2,a.t*1.5))}TAN=TAN.filter(a=>a.t>0);for(;j<40;j++)quang.dat(j,null,0,0,0);quang.buoc()
- k.moi={cho:0,nuoc:0,den:0,dem:false,lua:luaV>.1?.5:0}},
+ k.moi={cho:0,nuoc:0,den:0,dem:false,lua:luaV>.1?.5:0,nhac:'nghiatrang'}},
 tat(){K.tat();k.may=null;if(!xong)return;G.visible=false;an.forEach(m=>m.visible=true);an=[];if(luu){const c=k.nang.shadow.camera;[c.left,c.right,c.top,c.bottom]=luu;c.updateProjectionMatrix();luu=null;id('ten').textContent=window.LANG.trang().ten}cB=null;k.anhSang()}}}

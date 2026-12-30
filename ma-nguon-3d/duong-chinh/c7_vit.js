@@ -1,4 +1,5 @@
 // Chương 7, trò bắt vịt: thanh niên lội dưới ao vuông đuổi vịt
+import{leLinh}from'./le_phuc.js'
 import * as D from './main.js'
 import{rn,rg,gop}from'./c7_dung.js'
 import{giua,sangGiua,chuan}from'./c7_do.js'
@@ -7,7 +8,7 @@ export const taoVit=({x,san,k,S,am,A})=>{const DT=k.DT,O=A.q(20,17.5),BK=11.5,NV
 // vịt: gốc ở mặt nước, đầu hướng +z
 const vit=(m,c,dau)=>{ball('tron',V(0,.07,0),.17,m,[.92,.72,1.5],11);limb('tron',V(0,.1,-.2),V(0,.2,-.36),.1,.02,m,7);limb('tron',V(0,.12,.17),V(0,.33,.25),.065,.05,c,8);ball('tron',V(0,.37,.27),.078,dau,[.92,.95,1.1],9);limb('tron',V(0,.36,.33),V(0,.345,.44),.036,.03,'#f09a1e',6);for(const s of[-1,1])ball('tron',V(s*.055,.395,.31),.014,'#111',[1,1,1],5)}
 const canh=(s,m)=>{D.add('tron',new T.SphereGeometry(.16,8,6).scale(.28,.55,1.25).translate(s*.05,-.01,-.04),m);limb('tron',V(s*.05,-.03,-.16),V(s*.04,0,-.3),.05,.01,m,5)}
-const than=(hd,ao)=>gop(()=>{D.nguoi(0,0,0,{ao,quan:'#33405e',tay:1,coc:1,hd});D.add('tron',new T.TorusGeometry(.116,.028,5,12).rotateX(PI/2-.15).translate(0,1.81,-.02),'#d1261e')})
+const than=(hd,ao)=>gop(()=>{leLinh({ao,quan:'#33405e',khan:'#d1261e',coc:1,hd})})
 const TAYT=[[-.24,1.3,.55],[.24,1.3,.55]],TAYL=[[-.16,2.02,.2],[.16,2.02,.2]]
 const dung=()=>{const G=A.G;g=new T.Group();G.add(g);const md=new T.MeshStandardMaterial({vertexColors:true,roughness:.8})
  const im=(gg,n)=>{const m=new T.InstancedMesh(gg,md,n);m.frustumCulled=false;g.add(m);return m};mT=im(gop(()=>vit('#f7f5ee','#f7f5ee','#f7f5ee')),4);mN=im(gop(()=>vit('#8a6a48','#7a5a3a','#2f6b4a')),3);mC=[-1,1].map(s=>[im(gop(()=>canh(s,'#eeeae0')),4),im(gop(()=>canh(s,'#6f5338')),3)])

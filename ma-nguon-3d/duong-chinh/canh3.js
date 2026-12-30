@@ -2,6 +2,7 @@
 // Nhà lặp bằng InstancedMesh theo ô 90 m, một vật liệu một tấm ảnh chung; ở xa tự bị cắt theo tầm nhìn.
 import*as D from'./main.js'
 const{T,PI,V,at,pt,L,K,box,limb,tube,add,ins,TM,long,nheo,coDo,coTo,hat,hot,dai,tex,sc,M,DAYDIEN,DENDUONG,SHOP,LEN4}=D
+import{mauNhaPho,MAU_PHO}from'./nha_pho.js'
 export const A4=3000
 // dãy ngẫu nhiên riêng để không làm lệch cảnh cũ
 let sd=71;const R=()=>(sd=sd*16807%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*R(),pick=a=>a[R()*a.length|0]
@@ -62,10 +63,13 @@ const mauNha=(w,d,tg,c,s,o={})=>{const g=new Gom(),h=3.3,H=o.cao||tg*h,W2=w/2-.0
 const mauMo=k=>{const g=new Gom();g.hop(-1.05,1.05,0,.22,-.62,.62,CU,'#b9b4a8');g.hop(-.92,.75,.22,.52,-.46,.46,k?CU:TRANG,'#fff',TN);k?g.hop(-.8,.6,.52,.68,-.32,.32,TRANG,'#fff',TN):0;g.hop(-1,-.86,.22,1.15,-.38,.38,TRANG,'#d8d4c8');g.hop(-1.03,-.83,1.15,1.24,-.45,.45,TRANG,k?'#a04a38':'#8d9599');g.hop(.82,.98,.22,.4,-.09,.09,TRANG,'#c9b48a');return g.xong()}
 const MAU=[
  [6.4,mauNha(6.4,11,2,2,2,{hien:'#3f6fa8',bien:1,bon:1}),1],[6,mauNha(6,12,3,3,[0,2],{bien:1})],[6.8,mauNha(6.8,9,1,4,0,{cu:1,mai:1})],[6.2,mauNha(6.2,11,2,0,0,{hien:'#a8443a',lan:'#e9c9a8'}),1],[6,mauNha(6,12,3,7,[1,1],{bon:1})],[6.6,mauNha(6.6,10,1,6,0,{cu:1,hien:'#3c7a64',bien:1,cao:3.6}),1],[6.2,mauNha(6.2,10,2,5,1,{hien:'#5a6a78',bien:1,mai:1}),1],[5.6,mauNha(5.6,14,3,1,[2,3],{lan:'#3a4048'})],[1,mauMo(0)],[1,mauMo(1)]]
+// nhà mặt phố nhiều chi tiết: mỗi kiểu cũ có hai mẫu mới cùng bề ngang; hàng nhà phía sau vẫn dùng mẫu gọn
+const BIEN_THE={};for(const k in MAU_PHO)BIEN_THE[k]=MAU_PHO[k].map(q=>{const c=MAU[k],i=MAU.length;MAU.push([c[0],mauNhaPho(Gom,c[0],q.tg>2?12:10.5,q),q.hien?1:0]);return i})
+let dem_=0
 const DAT=new Map(),mau=l=>l.map(c=>new T.Color(c)),MN=mau(['#efe7d2','#f1eee6','#efd99a','#e6b9a6','#a9bccb','#a8cdbf','#e7c79a','#dfe3e3','#cfe0c0']),MMO=mau(['#d8d4c8','#c4ccd0','#d9c8b0','#b9c4b4','#e0dcd2'])
-let hi=0;const COB=[0,1,5,6]
+let hi=0;const COB=[0,1,5,6,...[0,1,5,6].flatMap(k=>BIEN_THE[k])]
 const datNha=(m,mt,c)=>{const e=mt.elements,k=m+'|'+Math.floor(e[12]/90)+'|'+Math.floor(e[14]/90);DAT.has(k)||DAT.set(k,[]);const b=COB.includes(m)?hi++%HIEU.length:0;DAT.get(k).push([mt,c||pick(MN),(b%4)*.25,-(b>>2)*102/1024])}
-const nhaPho=(s,m,S,lui=6.1)=>{const mt=khung(s,S*lui),h=MAU[m][2];datNha(m,mt);if(R()<.75)K(mt,Math.floor(s/60),()=>{const z=MAU[m][0]*.3;for(const q of R()<.5?[-z,z]:[z])long(V(h?1.5:.75,2.5,q),.9);if(R()<.45)coTo(.2,2.5,-MAU[m][0]/2+.2,1)});if(COB.includes(m)&&R()<.4)SHOP.push(V(1.5,2.2,0).applyMatrix4(mt))}
+const nhaPho=(s,m0,S,lui=6.1)=>{const m=BIEN_THE[m0][(dem_++*5+(dem_>>2))%2],mt=khung(s,S*lui),h=MAU[m][2];datNha(m,mt);if(R()<.75)K(mt,Math.floor(s/60),()=>{const z=MAU[m][0]*.3;for(const q of R()<.5?[-z,z]:[z])long(V(h?1.5:.75,2.5,q),.9);if(R()<.45)coTo(.2,2.5,-MAU[m][0]/2+.2,1)});if(COB.includes(m)&&R()<.4)SHOP.push(V(1.5,2.2,0).applyMatrix4(mt))}
 const day=(a,b,S,ds,bt=1)=>{for(let s=a;;){const m=pick(ds),w=MAU[m][0];if(s+w>b)break;if(R()<bt)nhaPho(s+w/2,m,S);s+=w+.02}}
 const E=SC-19 // mép kênh phía làng
 // ===== mặt đường, vỉa hè =====
@@ -83,7 +87,7 @@ for(const[d,q]of[[42,1],[62,-1],[93,1],[112,-1]])for(let s=SQ-30;s<SC-40;s+=6.3)
 // bãi cỏ các lô còn trống, mương xanh sau dãy bắc
 dai(20,33,-.012,SN+4,E,'co','#b9d088');dai(38.5,84,-.014,SQ-34,E-10,'co','#aac67c');dai(-46,-40,.0,A4+20,E-8,'co','#a9c47a');dai(-64,-46,-.006,A4+20,E-8,'nuoc','#4d6a52');dai(-72,-64,.0,A4+20,E-8,'co','#a9c47a');dai(-190,-72,-.012,A4+60,E-8,'lua','#ffffff')
 // kênh và hồ cho bản đồ
-window.NUOC_MOI=()=>[[...TAY.slice(1,4),...DONG.slice(1,4).reverse()].map(p=>({x:p[0],z:p[1]}))]
+window.NUOC_MOI=()=>[...(window.AO_THEM||[]),[...TAY.slice(1,4),...DONG.slice(1,4).reverse()].map(p=>({x:p[0],z:p[1]}))]
 // ===== cây =====
 const cay=(k,s,d,z=1)=>ins('cay_'+k,TM(pt(s,d),rr(0,7),[z,z*rr(.92,1.1),z]))
 for(const[s,d]of[[SN+4.6,4.9],[SN+26,4.9],[SN+48,4.9],[SN+72,4.9],[SQ-34,-4.9],[SQ-78,4.9],[SQ-14,-4.9],[SQ+22,-4.9],[SQ+58,-4.9],[E-14,5],[E-13,-5]])cay(pick(['nho','bang','nho']),s,d,rr(.62,.82))

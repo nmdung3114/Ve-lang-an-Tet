@@ -115,3 +115,11 @@ Lân đi đầu đoàn đêm 30; trang phục khiêng kiệu, khiêng trống th
 - Đã chạy thử trên trình duyệt máy tính giả cỡ điện thoại: 14 đoạn mở được, không lỗi. Chưa thử bằng điện thoại thật.
 - Hướng dẫn làm lại: hai mục Điện thoại (12 trang) và Máy tính (10 trang), ảnh chụp thật có đánh số (hd_*.webp), có cách chơi từng trò. Tự hiện lại một lần cho người đã xem bản cũ.
 - Âm thanh làm lại: 7 khúc nhạc ngũ cung tự soạn (nhac.js), kho tiếng dùng chung (tieng_chung.js: bước chân, nút bấm, xu, lời bập bẹ theo dấu thanh, vỗ tay, reo). Mọi tiếng tổng hợp ngay trong máy, không gọi mạng. Đã đo có tiếng ở bản phát hành; chưa ai nghe bằng tai, chưa thử iPhone thật. Sân bóng chưa có nhạc nền.
+
+## 30/12/2026: nâng cấp lớn
+- 21 yêu cầu, cách làm và kết quả: `17-ke-hoach-nang-cap.md`. Chuyện làng dùng trong phim mở đầu, có nguồn: `18-chuyen-lang-nguon.md`.
+- Giờ có 16 chương: thêm Ông Công ông Táo (`c15*.js`) và Câu cá ao làng (`c16*.js`). Mỗi chương có đoạn giới thiệu, máy quay lướt cảnh (`mo_chuong*.js`).
+- Làng dựng lại theo ảnh từng nhà; thêm nghĩa trang liệt sĩ cạnh sân bóng, cuối làng, cầu tre, đảo đu.
+- Đi tự do theo mọi hướng, góc nhìn thứ ba, tủ đồ, vòng tùy chọn, hút thuốc, bảng âm thanh, sâm lốc ở Phố Mới.
+- Cấu trúc mã mới: phần "Bổ sung 30/12/2026" trong `ma-nguon-3d/duong-chinh/HUONG-DAN.md`.
+- Các mục trong tài liệu này ghi "bảy đoạn", "14 đoạn" là của bản trước.

@@ -3,6 +3,8 @@ export const taoNgan=gio=>{let N=[];return{xoa(){N=[]},luu(f,dau=false){N.push({
 // Bộ khung chương: mỗi chương là một tệp c*.js, dùng các hàm trong k để dựng chuyện
 export const taoKhung=c=>{const $=i=>document.getElementById(i),B=document.body;let cur=null,hetLoi=0,t=0,nghe=null,meo=0,manL=0
 const ngan=taoNgan(()=>performance.now()/1000);const k={...c,luu:ngan.luu,may:null,khoa:false,moi:null,dangChay:()=>!!cur,
+ // máy quay giới thiệu (phim.js) đang giữ khung hình: hàm nhận (dt, chạy chương); null là chơi bình thường
+ gioiThieu:null,vaoLai:truoc=>KH.vaoLai(truoc),vaoChuong:m=>KH.vao(m),chuongNay:()=>cur,raChuong:()=>KH.ra(),
  // câu dẫn, đồng hồ, nút việc
  noi(x,g=6){$('loi').textContent=x||'';$('loi').classList.toggle('co',!!x);hetLoi=x?t+g:0},
  gio(x){$('gio').textContent=x||''},
@@ -27,9 +29,11 @@ cv.addEventListener('pointerdown',e=>{if(!nghe||q||!cur)return;const o=q={id:e.p
 cv.addEventListener('pointermove',e=>{if(!q||e.pointerId!==q.id)return;const dx=e.clientX-q.x,dy=e.clientY-q.y0;if(!nghe){q=null;return}if(Math.abs(e.clientX-q.x0)>12||Math.abs(dy)>12)q.keo=true;if(Math.abs(dx)>16){doi(dx<0?-1:1);q.x=e.clientX-Math.sign(dx)*16}});
 const het=e=>{if(!q||e.pointerId!==q.id)return;const o=q,dy=e.clientY-o.y0,dx=e.clientX-o.x0,g=performance.now()-o.t;tha();q=null;if(!nghe||e.type==='pointercancel')return;const v=$('viec');if(dy<-42&&Math.abs(dy)>Math.abs(dx)*1.3&&g<600){if(v.classList.contains('co'))v.click()}else if(!o.keo&&!o.s&&g<=112){const s=o.x0<innerWidth/2?-1:1;bam(s,true);window.setTimeout(()=>bam(s,false),90)}};cv.addEventListener('pointerup',het);cv.addEventListener('pointercancel',het)}
 const ph={};addEventListener('keydown',e=>{const s={KeyA:-1,ArrowLeft:-1,KeyD:1,ArrowRight:1}[e.code];if(s&&nghe&&!ph[e.code]){ph[e.code]=1;nghe(s,true)}});addEventListener('keyup',e=>{const s={KeyA:-1,ArrowLeft:-1,KeyD:1,ArrowRight:1}[e.code];if(s&&ph[e.code]){ph[e.code]=0;nghe&&nghe(s,false)}})
-return{k,get cur(){return cur},
+const KH={k,get cur(){return cur},
  vao(m){if(cur)this.ra();k.don();ngan.xoa();cur=m;B.classList.add('chuong');k.anDan(!!m.anDan);m.bat()},
  ra(){if(!cur)return;const m=cur;cur=null;m.tat&&m.tat();k.don();k.gio('');B.classList.remove('chuong');k.anDan(false);k.veDuong()},
  // lùi một việc; false khi đã ở đầu chương
  lui(){if(!cur)return false;$('ketc').classList.remove('co');if(cur.lui)return!!cur.lui();return ngan.lui()},
- buoc(dt){t+=dt;if(hetLoi&&t>hetLoi&&cur)k.noi('');if(cur){cur.buoc&&cur.buoc(dt);if(cur&&k.may)k.may(dt)}}}}
+ // đưa chương về đúng lúc vừa vào; truoc: việc làm giữa lúc ra và vào (vd nhả các hẹn giờ đang giữ)
+ vaoLai(truoc){const m=cur;if(!m)return;this.ra();truoc&&truoc();this.vao(m)},
+ buoc(dt){t+=dt;if(k.gioiThieu){k.gioiThieu(dt,x=>{if(cur&&cur.buoc)cur.buoc(x)});return}if(hetLoi&&t>hetLoi&&cur)k.noi('');if(cur){cur.buoc&&cur.buoc(dt);if(cur&&k.may)k.may(dt)}}};return KH}

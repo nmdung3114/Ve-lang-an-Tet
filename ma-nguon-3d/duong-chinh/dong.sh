@@ -1,4 +1,4 @@
-node_modules/.bin/esbuild chay.js --bundle --minify --format=iife --loader:.webp=dataurl --define:setTimeout=HEN --define:location.search=TIMKIEM --outfile=g.js --log-level=error && python3 -I -c "
+node_modules/.bin/esbuild chay.js --bundle --minify --format=iife --loader:.webp=dataurl --loader:.woff2=dataurl --define:setTimeout=HEN --define:location.search=TIMKIEM --outfile=g.js --log-level=error && python3 -I -c "
 h=open('khung.html').read();j=open('g.js').read().replace('</script','<\\\\/script');open('index.html','w').write(h.replace('/*MA*/',j))"
 # bản phát hành: bọc trang game trong khung luôn nằm ngang
 python3 -I -c "

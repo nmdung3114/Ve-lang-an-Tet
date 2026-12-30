@@ -1,9 +1,10 @@
 // Chương 7, trò cầu kiều (cầu tùm), dựng theo ảnh: một thân tre dài, đầu trong gác bờ kè, đầu ngoài treo dây vào hai cây tre cao bắt chéo
+import{leLinh}from'./le_phuc.js'
 import * as D from './main.js'
 import{rn,rg,gop}from'./c7_dung.js'
 const{T,PI,V,limb,ball,WY}=D
 export const taoCau=({x,san,k,S,am,A})=>{const DT=k.DT,{q,e1,e2}=A;let R=null,g,toi,ta,ca,coT,day,cu,nenB=true,tn=0
-const K0=q(114.35,9),U=V(-e1.x,0,-e1.z),LT=e2,W=(u,l=0,y=0)=>V(K0.x+U.x*u+LT.x*l,y,K0.z+U.z*u+LT.z*l) // u: từ bờ ra ngoài, l: sang trái
+const K0=q(110.6,9),U=V(-e1.x,0,-e1.z),LT=e2,W=(u,l=0,y=0)=>V(K0.x+U.x*u+LT.x*l,y,K0.z+U.z*u+LT.z*l) // u: từ bờ ra ngoài, l: sang trái
 const Lp=16.6,ZX=14.3,CH=5.4,yT=u=>.09-.93*u/16,KT=13.35,U0=.75,U1=.55
 const dung=()=>{const G=A.G,TRE='#cfae62';g=new T.Group();g.position.copy(K0);g.rotation.y=Math.atan2(U.x,U.z);G.add(g)
  const dot=(a,b,r1,r2,c)=>{limb('tron',a,b,r1,r2,c,9);const n=Math.floor(a.distanceTo(b)/.75),d=b.clone().sub(a).normalize().multiplyScalar(.024);for(let i=1;i<n;i++){const p=a.clone().lerp(b,i/n),r=(r1+(r2-r1)*i/n)*1.13;limb('tron',p.clone().sub(d),p.clone().add(d),r,r,'#a08040',8)}}
@@ -17,14 +18,14 @@ const dung=()=>{const G=A.G,TRE='#cfae62';g=new T.Group();g.position.copy(K0);g.
  const the=p=>g.localToWorld(p.clone());g.updateMatrixWorld(true);const t1=the(N1),t2=the(N2),t3=the(N3)
  S.co([[t1,1.5],[t2,1.5],[t3,1.35]].map(([p,s])=>({x:p.x,y:p.y-1.1,z:p.z,h:2.1,s})),G)
  // dây cờ giăng từ bờ lên ngọn
- G.add(new T.Mesh(gop(()=>{const c=q(98,-1.1,3.4),d=q(82,-1.1,3),e=q(116.2,2.6,3.2),f=q(116.8,17,3.2);for(const p of[c,d,e,f])limb('tron',V(p.x,0,p.z),V(p.x,p.y+.1,p.z),.045,.035,'#c8a25a',6);S.dayCo(c,t2.clone().setY(8.8),1.1,22);S.dayCo(d,t1.clone().setY(8.4),1.4,26);S.dayCo(e,t1.clone().setY(9.4),1.2,26);S.dayCo(f,t2.clone().setY(9),1.3,26);S.dayCo(d,c,.5,16)}),S.mVat))
+ G.add(new T.Mesh(gop(()=>{const c=q(94,-1.1,3.4),d=q(78,-1.1,3),e=q(110.4,2.6,3.2),f=q(113.8,17,3.2);for(const p of[c,d,e,f])limb('tron',V(p.x,0,p.z),V(p.x,p.y+.1,p.z),.045,.035,'#c8a25a',6);S.dayCo(c,t2.clone().setY(8.8),1.1,22);S.dayCo(d,t1.clone().setY(8.4),1.4,26);S.dayCo(e,t1.clone().setY(9.4),1.2,26);S.dayCo(f,t2.clone().setY(9),1.3,26);S.dayCo(d,c,.5,16)}),S.mVat))
  // thân tre đung đưa quanh đầu gác bờ
  toi=new T.Group();const t=new T.Mesh(gop(()=>{dot(V(0,yT(-.5),-.5),V(0,yT(Lp),Lp),.115,.085,TRE);for(const z of[ZX-.1,ZX+.1])D.add('tron',new T.TorusGeometry(.13,.025,5,12).translate(0,yT(z),z),'#7a5a2a')}),S.mVat);t.castShadow=true;toi.add(t);g.add(toi)
  // chùm cờ thưởng buộc ở dây treo
  coT=new T.Mesh(gop(()=>{[['#e02020',0],['#ffd21f',2.1],['#2fa04a',4.2]].forEach(([c,a])=>{const h=new T.BufferGeometry(),r=(d,y)=>[d*Math.cos(a),y,ZX+d*Math.sin(a)];h.setAttribute('position',new T.Float32BufferAttribute([...r(.02,yT(ZX)+1.95),...r(.02,yT(ZX)+1.45),...r(.7,yT(ZX)+1.68)],3));D.add('tron',h,c)});ball('tron',V(0,yT(ZX)+1.35,ZX),.13,'#e02020',[1,1,1],8);limb('tron',V(0,yT(ZX)+1.3,ZX),V(0,yT(ZX)+.95,ZX),.05,.012,'#ffcf3a',6)}),S.mVat);toi.add(coT)
  day=[-1,1].map(()=>{const m=new T.Mesh(new T.CylinderGeometry(.018,.018,1,5,1,true),new T.MeshStandardMaterial({color:0xd9c9a0,roughness:1}));g.add(m);return m})
  // người đi cầu, mặc đồ đỏ
- const bd=gop(()=>{D.nguoi(0,0,0,{ao:'#d3201c',quan:'#c41c1a',tay:1,hd:[[-.72,1.34,.06],[.72,1.34,.06]]});D.add('tron',new T.CylinderGeometry(.165,.172,.09,9,1,true).translate(0,.99,0),'#ffcf3a')});bd.setAttribute('pha',new T.InstancedBufferAttribute(new Float32Array([-1]),1));bd.setAttribute('vui',new T.InstancedBufferAttribute(new Float32Array([0]),1));ca=new T.InstancedMesh(bd,S.mNg,1);ca.setMatrixAt(0,new T.Matrix4());ca.frustumCulled=false;ta=new T.Group();ta.rotation.order='YXZ';ta.add(ca);cu=new T.Mesh(gop(()=>{limb('tron',V(0,-.35,0),V(0,1.15,0),.02,.015,'#c9a24e',6);const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute([0,1.13,0,0,.6,0,.72,.86,-.1],3));D.add('tron',h,'#e02020')}),S.mVat);cu.position.set(.72,1.34,.06);cu.visible=false;ta.add(cu);toi.add(ta)}
+ const bd=gop(()=>{leLinh({ao:'#d3201c',quan:'#c41c1a',that:'#ffcf3a',hd:[[-.72,1.34,.06],[.72,1.34,.06]]})});bd.setAttribute('pha',new T.InstancedBufferAttribute(new Float32Array([-1]),1));bd.setAttribute('vui',new T.InstancedBufferAttribute(new Float32Array([0]),1));ca=new T.InstancedMesh(bd,S.mNg,1);ca.setMatrixAt(0,new T.Matrix4());ca.frustumCulled=false;ta=new T.Group();ta.rotation.order='YXZ';ta.add(ca);cu=new T.Mesh(gop(()=>{limb('tron',V(0,-.35,0),V(0,1.15,0),.02,.015,'#c9a24e',6);const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute([0,1.13,0,0,.6,0,.72,.86,-.1],3));D.add('tron',h,'#e02020')}),S.mVat);cu.position.set(.72,1.34,.06);cu.visible=false;ta.add(cu);toi.add(ta)}
 const pha=v=>{ca.geometry.attributes.pha.setX(0,v);ca.geometry.attributes.pha.needsUpdate=true}
 // đung đưa: quay quanh đầu bờ, nhún theo bước chân
 const dua=(t,u,g0,bu)=>{const e=.5+.5*Math.min(1,u/9);toi.rotation.y=(.030*Math.sin(t*1.15)+.013*Math.sin(t*2.05+1))*e-g0*.045;toi.rotation.x=.006*Math.sin(t*1.7)+.0045*Math.sin(bu||0)+.008*Math.min(1,u/12);toi.updateMatrix();const a=V(0,0,0),b=V(0,0,0),up=V(0,1,0);day.forEach((m,i)=>{a.set((i?.09:-.09),CH,ZX);b.set((i?.05:-.05),yT(ZX),ZX).applyMatrix4(toi.matrix);const d=b.clone().sub(a),l=d.length();m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(up,d.normalize())})}
@@ -51,4 +52,4 @@ const buoc=dt=>{tn+=dt;if(!R){if(!nenB){dua(tn,0,0);return}
 const pc=V(0,0,0),lc=V(0,0,0);const may=dt=>{if(!R)return;const u=R.u,ve=R.ve,y=yT(u),sw=toi.rotation.y*u*.45,lat=ve>0?1.05:1.05+Math.max(0,u-8)*.13;let P=W(u-ve*3.9,lat+sw,y+2.0),L=W(u+ve*4,-.75+sw*.6,y+.75);if(R.pha==='cho'){const e=Math.min(1,R.t/4.2),s=1-e*e*(3-2*e);P=W(u-3.9+s*8,1.05+s*9,y+2.0+s*1.6);L=W(u+4+s*5,-.75*(1-s),y+.75+s*2.4)}else if(R.pha==='nga'){const b2=R.ben*ve;P=W(u-ve*2.7,-b2*.9,y+2.1);L=W(u+ve*.7,b2*.9,WY+.5)}
  else if(R.pha==='quay'){const e=Math.min(1,Math.max(0,(R.t-R.td-.5)/2.3)),a=PI*e*e*(3-2*e);P=W(u-3.9*Math.cos(a),1.05+.65*(a/PI)+3.4*Math.sin(a),y+2+.3*Math.sin(a));L=W(u+4*Math.cos(a),-.75*Math.abs(Math.cos(a)),y+.75+.25*Math.sin(a))}
  else if(R.pha==='toi'){const e=Math.min(1,(R.t-R.td)/2.2),h=e*e*(3-2*e);P=W(u+3.9-.7*h,1.05+.9*h,y+2-.35*h);L=W(u-4+3*h,-.75+.55*h,y+.75+.35*h)}if(!R.mc){R.mc=1;pc.copy(P);lc.copy(L)}const e=1-Math.exp(-dt*(R.pha==='quay'?9:5));pc.lerp(P,e);lc.lerp(L,e);k.cam.position.copy(pc);k.cam.lookAt(lc);if(R.pha==='di')k.cam.rotateZ(R.g*.2)}
-return{dung,vao,buoc,nghi,nen(b){nenB=b},GIUA:q(101,9),get R(){return R}}}
+return{dung,vao,buoc,nghi,nen(b){nenB=b},GIUA:q(97,9),get R(){return R}}}

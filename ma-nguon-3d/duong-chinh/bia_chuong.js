@@ -1,0 +1,18 @@
+// Hình nhỏ của từng chương ở màn đầu, chụp từ chính game; làm lại bằng lam_bia.py
+import b1 from './bia/1.webp'
+import b2 from './bia/2.webp'
+import b3 from './bia/3.webp'
+import b4 from './bia/4.webp'
+import b5 from './bia/5.webp'
+import b6 from './bia/6.webp'
+import b7 from './bia/7.webp'
+import b8 from './bia/8.webp'
+import b9 from './bia/9.webp'
+import b10 from './bia/10.webp'
+import b11 from './bia/11.webp'
+import b12 from './bia/12.webp'
+import b13 from './bia/13.webp'
+import b14 from './bia/14.webp'
+import b15 from './bia/15.webp'
+import b16 from './bia/16.webp'
+export const BIA = { 1: b1, 2: b2, 3: b3, 4: b4, 5: b5, 6: b6, 7: b7, 8: b8, 9: b9, 10: b10, 11: b11, 12: b12, 13: b13, 14: b14, 15: b15, 16: b16 }

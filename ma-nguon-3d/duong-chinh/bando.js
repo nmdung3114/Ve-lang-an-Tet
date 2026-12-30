@@ -1,6 +1,7 @@
 // Bản đồ làng: tấm nhỏ góc trên bên trái và tấm lớn để chọn nơi muốn đến
+import*as CL from'./cuoi_lang_so.js'
 export const taoBanDo=({D,$,vt,cam,noi,den,veMan,canhBao})=>{const{at,LEN2,LEN3,LEN4,PI}=D,GOC=Math.atan2(.46,.89),cs=Math.cos(-GOC),sn=Math.sin(-GOC),xoay=(x,z)=>[x*cs-z*sn,x*sn+z*cs]
-const duong=(a,b)=>{const l=[];for(let s=a;s<=b;s+=8){const p=at(s)[0];l.push(xoay(p.x,p.z))}return l},DG=[duong(1000,1000+LEN2),duong(2000,2000+LEN3),duong(0,731),duong(3000,3000+LEN4)],NC=[...window.NUOC,...(window.NUOC_MOI?window.NUOC_MOI():[])].map(l=>l.map(p=>xoay(p.x,p.z))),AO=[[-278.5,346],[-179,400.5],[-210,473],[-309,416]].map(p=>xoay(...p)),DAO=[[-267.5,398],[-251,384.6],[-233,387.5],[-219.5,407],[-227,419],[-252,424]].map(p=>xoay(...p))
+const duong=(a,b)=>{const l=[];for(let s=a;s<=b;s+=8){const p=at(s)[0];l.push(xoay(p.x,p.z))}return l},DG=[duong(1000,1000+LEN2),duong(2000,2000+LEN3),duong(0,731),duong(3000,3000+LEN4),...(D['C5']?[duong(4000,4000+D['LEN5'])]:[])],NC=[...window.NUOC,...(window.NUOC_MOI?window.NUOC_MOI():[])].map(l=>l.map(p=>xoay(p.x,p.z))),AO=CL.AO_LON.map(p=>xoay(...CL.q(...p))),DAO=CL.DAO.map(p=>xoay(...CL.q(...p)))
 for(const n of noi){const p=n.p||at(n.s)[0];n.q=xoay(p.x,p.z)}
 let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const l of[...DG,AO,noi.map(n=>n.q)])for(const[x,y]of l){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}x0-=34;x1+=34;y0-=34;y1+=34;const W=x1-x0,H=y1-y0
 // vẽ nền một lần, dùng chung cho hai tấm

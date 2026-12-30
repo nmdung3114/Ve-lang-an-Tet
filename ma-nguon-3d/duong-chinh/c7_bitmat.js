@@ -1,11 +1,12 @@
 // Chương 7, hai trò bịt mắt trên đảo: bắt lợn và đập niêu
+import{leLinh}from'./le_phuc.js'
 import * as D from './main.js'
 import{rn,rg,lay,gop}from'./c7_dung.js'
 import{giua,sangGiua,bit,bun,boBit,doiTay,chuan,goc}from'./c7_do.js'
 const{T,PI,V,limb,ball,box,tube}=D
 const nut=(k,o)=>k.haiNut('Quay trái','Quay phải',(b,xg)=>{const R=o();if(!R)return;if(xg)R.quay=b;else if(R.quay===b)R.quay=0})
 // người làng bịt mắt đang chơi, khi mình không chơi
-const biMat=(S,ao,them)=>new T.Mesh(gop(()=>{D.nguoi(0,0,0,{ao,quan:'#efe8d6',tay:1,hd:[[-.2,1.22,.55],[.2,1.22,.55]]});D.add('tron',new T.CylinderGeometry(.122,.122,.065,12,1,true).translate(0,1.715,.045),'#d3201c');for(const s of[-1,1])limb('tron',V(s*.02,1.72,-.09),V(s*.1,1.5,-.2),.02,.012,'#d3201c',4);them&&them()}),S.mVat)
+const biMat=(S,ao,them)=>new T.Mesh(gop(()=>{leLinh({ao,quan:'#efe8d6',khan:'#d3201c',mu:'bimat',that:'#d3201c',hd:[[-.2,1.22,.55],[.2,1.22,.55]]});them&&them()}),S.mVat)
 // ===== BỊT MẮT BẮT LỢN =====
 export const taoLon=({x,san,k,S,am,A})=>{const TAM=[-3.6,-12.4],BK=4.2,c0=A.td(...TAM);let R=null,g,lon,chan,om,tay,ng,nenB=true,t=0;const P={x:1,z:0,h:0,mode:'dung',c:2,ngh:3},N={x:-2,z:1,h:0}
 const HONG='#f2a6a8',DAM='#e58b90'

@@ -1,6 +1,7 @@
 // Trận bóng bảy người trên sân cỏ nhân tạo: bóng, người, trí khôn. Không dính tới hình ảnh.
 // u dọc sân (đội 0 đá về phía u dương), v ngang sân, y cao. Đơn vị mét, giây.
-export const H=23,W=14,GON=3,CAO=2.2,LE=1.35
+// nửa dài 23,5 m, nửa rộng 12 m: đúng cỡ sân thật đo trên ảnh vệ tinh
+export const H=23.5,W=12,GON=3,CAO=2.2,LE=1.35
 const kep=(x,a,b)=>Math.max(a,Math.min(b,x)),rn=Math.random,hyp=Math.hypot,chuan=a=>Math.atan2(Math.sin(a),Math.cos(a))
 const NHA=[[-.95,0],[-.6,-.42],[-.6,.42],[-.28,0],[.02,-.64],[.02,.64],[.34,0]]
 // khoảng cách từ điểm tới đoạn thẳng a-b, và tỉ lệ dọc đoạn

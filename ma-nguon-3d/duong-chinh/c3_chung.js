@@ -1,4 +1,6 @@
 import*as D from'./main.js'
+import{Gom,dungMi,dungMiengMo,CHO_MIENG,dungBanTay}from'./hinh_nguoi.js'
+import{dungThan,dungTay,dungChan,dungHong,dungKhan,dungTui,dungDauDu,dungTapDe,VAI}from'./quan_ao.js'
 import{theoLoc,coLoc,hinhVong}from'./loc.js'
 const{T,PI,V,mergeGeometries}=D
 // Đồ dùng chung của chương 3 và 4: dựng khối mịn, người có khớp, kịch bản, quầng sáng, tiếng động
@@ -24,47 +26,54 @@ export const dungKhoi=(f,m=mMin,bong=true)=>{const k=new Khoi();f(k);const o=new
 const mBongDat=new T.MeshBasicMaterial({map:D.tex(64,64,c=>{const g=c.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(.5,'rgba(0,0,0,.3)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),gBong=new T.PlaneGeometry(1,1).rotateX(-PI/2)
 export const bongDat=(x,y,z,w,d=w)=>{const m=new T.Mesh(gBong,mBongDat);m.position.set(x,y,z);m.scale.set(w,1,d);m.renderOrder=2;return m}
 // ===== người có khớp: chân theo tư thế, thân, đầu, hai tay với tới được =====
-const HONG={dung:.92,ghe:.5,thap:.3,bet:.12},QU=V(0,-1,0),l1=.275,l2=.255
-const chanDang=(tu,o)=>{const k=new Khoi(),q=o.quan||'#2b3142',g=o.giay||'#3a2f2a',vay=o.vay
- const kn={dung:[[-.105,.5,.035],[.105,.5,.035]],ghe:[[-.12,.5,.4],[.12,.5,.4]],thap:[[-.15,.44,.34],[.15,.44,.34]],bet:[[-.36,.13,.25],[.36,.13,.25]]}[tu],ft={dung:[[-.115,.07,0],[.115,.07,0]],ghe:[[-.12,.07,.42],[.12,.07,.42]],thap:[[-.14,.07,.3],[.14,.07,.3]],bet:[[.12,.07,.4],[-.12,.08,.34]]}[tu],h=HONG[tu]
- for(let i=0;i<2;i++){const s=i?1:-1;k.ong([s*.085,h,0],kn[i],.092,.068,q,10);k.o(...kn[i],.068,q,[1,1,1],9);k.ong(kn[i],ft[i],.067,.05,q,10);const F=ft[i];if(tu==='bet')k.o(F[0],F[1],F[2],.05,o.tat||'#d8d2c4',[1.9,.8,1],9);else{k.o(F[0],F[1]-.02,F[2]+.055,.055,g,[.9,.75,1.9],10);k.hop(.09,.02,.22,F[0],.012,F[2]+.05,'#20201f')}}
- k.o(0,h,-.005,.15,q,[1.05,.75,.7],12);return k.gop()}
-const thanDang=o=>{const k=new Khoi(),a=o.ao||'#35507a',b=o.vien||new T.Color(a).multiplyScalar(.62),r=o.beo||1
- if(o.phao)for(let i=0;i<7;i++){const y=-.07+i*.085,w=[.176,.18,.178,.18,.186,.183,.155][i]*r;k.o(0,y+.03,0,w,a,[1,.42,.72],14)}
- k.tien([[0,-.1],[.17*r,-.1],[.176*r,-.02],[.168*r,.1],[.168*r,.26],[.176*r,.4],[.166*r,.475],[.12,.535],[.06,.57]],0,0,0,o.soc?(x,y)=>Math.floor((y+1)*13)%3?a:o.soc:a,18,[1,1,.68])
- k.ong([0,.5,.005],[0,.62,.015],.052,.047,o.da,10)
- if(o.co==='len'){k.vong(.066,.026,0,.565,.01,b,[PI/2,0,0],14)}else if(o.co==='khan'){k.vong(.08,.036,0,.56,.012,o.khan||'#b8332c',[PI/2-.12,0,0],16);k.hop(.075,.26,.03,.05,.4,.125,o.khan||'#b8332c',[-.06,0,-.08])}else{for(const s of[-1,1])k.o(s*.045,.545,.055,.045,b,[1,.55,.5],8,[.5,s*.4,s*-.5]);}
- if(o.khoa!==0){k.hop(.012,.52,.01,0,.2,.1175*r,b);for(const s of[-1,1])k.hop(.085,.012,.01,s*.1,.07,.101*r,b,[0,s*.45,s*.12])}
- return k.gop()}
-const yemDang=o=>{const k=new Khoi();const p=[[.2,-.34],[.196,-.1],[.19,.0],[.183,.12],[.186,.3]].map(q=>new T.Vector2(...q));k.them(new T.LatheGeometry(p,12,-1.05,2.1).scale(1,1,.72).translate(0,0,.006),o.tapde);k.vong(.176,.009,0,.09,.002,o.tapde,[PI/2,0,0],18,[1,.7,1]);for(const s of[-1,1])k.day([[s*.1,.3,.12],[s*.085,.44,.1],[s*.05,.53,.05]],.009,o.tapde,6,4);return k.gop()}
-const dauDang=o=>{const k=new Khoi(),da=mauCua(o.da),toc=o.toc||'#17120f',ma=da.clone().lerp(new T.Color('#e0705a'),.3),f=(x,y,z)=>{const d=Math.min((Math.abs(x)-.055)**2+(y+.03)**2+(z-.07)**2,1);return da.clone().lerp(ma,kep(1-d*620))}
- k.o(0,.012,0,.1,f,[.9,1.12,.98],18);k.o(0,-.05,.016,.075,f,[.92,.92,.95],14);k.o(0,-.018,.098,.0135,da.clone().multiplyScalar(.94),[.95,1.5,1],8);k.o(0,-.03,.1,.0145,da.clone().multiplyScalar(.93),[1.25,.75,1],8)
- for(const s of[-1,1]){k.o(s*.091,-.005,-.004,.022,da.clone().multiplyScalar(.93),[.5,1.2,.9],8);k.o(s*.037,.012,.083,.0165,'#f4f0ea',[1.15,.72,.7],10);k.o(s*.036,.012,.0925,.0098,'#1d1410',[1,1.05,.55],9);k.o(s*.033,.016,.0975,.0026,'#ffffff',[1,1,1],5);k.o(s*.038,.036,.09,.018,o.may||toc,[1.2,.2,.45],8,[0,s*.32,s*.09])}
- k.day([[-.021,-.0525,.0865],[-.011,-.0575,.0905],[0,-.059,.092],[.011,-.0575,.0905],[.021,-.0525,.0865]],.0031,'#a8503f',8,4)
- if(o.nhan)for(const s of[-1,1]){k.day([[s*.026,-.03,.095],[s*.038,-.05,.086],[s*.04,-.066,.078]],.0022,da.clone().multiplyScalar(.72),5,3)}
- const kt=o.kieu||'ngan';k.o(0,.04,-.022,.112,toc,[.98,1.02,1],16);if(kt!=='khan'){k.o(-.03,.095,.045,.058,toc,[1.15,.5,.85],10,[.3,0,.25]);k.o(.045,.09,.04,.052,toc,[1.05,.5,.85],10,[.3,0,-.35]);for(const s of[-1,1])k.o(s*.09,.025,.012,.03,toc,[.45,1.35,.9],8)}
- if(kt==='dai'){k.o(0,-.06,-.07,.1,toc,[1,1.75,.55],12);for(const s of[-1,1])k.o(s*.088,-.05,-.005,.036,toc,[.55,2.5,.95],8)}
- if(kt==='buoc'){k.o(0,.05,-.13,.036,'#c4362c',[1,1,.8],8);k.ong([0,.05,-.13],[0,-.17,-.165],.04,.014,toc,8);k.o(0,-.05,-.155,.042,toc,[1,2,1],8)}
- if(kt==='hai')for(const s of[-1,1]){k.o(s*.108,.0,-.035,.022,'#e23a4a',[1,1,1],7);k.o(s*.12,-.07,-.03,.03,toc,[.85,2.2,.9],8)}
- if(kt==='bui'){k.o(0,.03,-.135,.052,toc,[1,1,.85],10);k.vong(.036,.008,0,.03,-.125,'#7a5a34',[0,0,0],10)}
- if(kt==='khan'){k.vong(.092,.03,0,.075,-.012,o.khanDau||'#3a2433',[PI/2-.22,0,0],18,[1,1.05,1.05])}
- if(kt==='hoi'){k.o(0,.085,-.01,.088,da,[1,.62,1],14)}
- if(o.rau){k.o(0,-.115,.062,.024,o.rau,[.9,1.7,.6],8,[.25,0,0]);k.o(0,-.044,.1,.018,o.rau,[1.5,.32,.5],8)}
- if(o.kinh)for(const s of[-1,1]){k.vong(.022,.0028,s*.037,.01,.106,'#3a3a40',[0,0,0],14);k.ong([s*.058,.012,.104],[s*.094,.014,.0],.0025,.0025,'#3a3a40',4)}
- if(o.mu==='len'){k.o(0,.062,-.012,.118,o.mauMu||'#b8332c',[1,.92,1.03],16);k.vong(.111,.02,0,.052,-.008,mauCua(o.mauMu||'#b8332c').clone().multiplyScalar(.7),[PI/2-.12,0,0],18);k.o(0,.182,-.02,.03,'#f3eee2',[1,1,1],8)}
- if(o.mu==='luoi'){k.o(0,.06,-.012,.117,o.mauMu||'#24406e',[1,.85,1.03],16);k.o(0,.055,.115,.07,o.mauMu||'#24406e',[1.05,.14,.9],12,[.12,0,0])}
- return k.gop()}
-const tayTren=o=>new Khoi().o(0,0,0,.06,o.ao||'#35507a',[1,1,1],11).ong([0,0,0],[0,-l1,0],.058,.048,o.ao||'#35507a',10).o(0,-l1,0,.048,o.ao||'#35507a',[1,1,1],9).gop()
-const tayDuoi=(o,s)=>{const k=new Khoi(),da=o.da,a=o.ao||'#35507a';k.ong([0,0,0],[0,-l2+.045,0],.047,.036,o.coc?da:a,10);if(!o.coc)k.vong(.036,.009,0,-l2+.045,0,mauCua(a).clone().multiplyScalar(.7),[PI/2,0,0],12);k.o(0,-l2-.012,0,.036,da,[.75,1.25,1],10);for(let i=0;i<4;i++)k.ong([s*.004,-l2-.045,-.024+i*.016],[s*.0-s*.012,-l2-.098+Math.abs(i-1.4)*.007,-.026+i*.0165],.0092,.0075,da,6);k.ong([-s*.012,-l2-.01,.03],[-s*.026,-l2-.052,.046],.0105,.0085,da,6);return k.gop()}
+const HONG={dung:.92,ghe:.5,thap:.3,bet:.12},QU=V(0,-1,0),l1=.275,l2=.255,CO_TAY=.232
+const sangMau=c=>{const m=mauCua(c);return m.r*.3+m.g*.6+m.b*.1}
+// đổi mô tả cũ {ao:'màu',quan,kieu,co,phao,tapde,khan,khanDau,mu,nhan,...} sang bộ đồ của quan_ao.js; muốn chọn thẳng thì ghi kieuAo, kieuQuan, kieuGiay
+let sttNguoi=0
+export const doiDo=o=>{
+ const cu=o.kieu||'ngan',nu=o.nu??(['dai','buoc','hai','bui','khan'].includes(cu)?1:0),tre=(o.k||1)<.78,gia=!!o.nhan&&(o.toc?sangMau(o.toc)>.3:false),n=[...String(o.ao||'')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0,lay=a=>a[n%a.length]
+ const r={...o,nu,mau:o.ao||'#35507a',phu:o.vien,tuoi:tre?0:gia?3:o.nhan?2:1,mat:(n%200)/100-1,cuoi:.55}
+ r.ao=o.kieuAo||(o.phao?'phao':o.co==='len'?(gia?'bong':'lencao'):o.tapde?'len':o.khoa===0?(gia?'bong':tre?'len':nu?'da':'len'):tre?lay(['khoac','hoodie']):nu?lay(['khoac','len','da']):gia?lay(['bodoi','khoac']):lay(['khoac','khoac','caro','khoac','hoodie']))
+ if(o.co==='coc'&&!o.kieuAo&&!o.phao)r.ao=gia?'nau':'bodoi'
+ r.kieu={ngan:lay(['ngan','re']),dai:'dai',buoc:'duoi',hai:'hai',bui:'bui',khan:'bui',hoi:'hoi'}[cu]||cu
+ // đầu cạo trọc: tóc cùng màu da
+ if(o.toc&&cu==='ngan'){const a=mauCua(o.toc),b=mauCua(o.da);if(Math.abs(a.r-b.r)+Math.abs(a.g-b.g)+Math.abs(a.b-b.b)<.12)r.kieu='trong'}
+ if(cu==='khan'){r.mu='van';r.mauMu=o.khanDau||'#3a2433'}
+ r.khan=o.co==='khan'?'len':0;r.mauKhan=o.khan||'#b8332c'
+ r.kieuQuan=o.kieuQuan||(nu?(gia?'lua':tre?'thethao':'au'):tre?'thethao':gia?'kaki':lay(['au','bo','au']));if(r.kieuQuan==='thethao'&&!o.socQuan)r.socQuan=o.quan||'#2b3142'
+ r.kieuGiay=o.kieuGiay||(tre?'thethao':gia?'le':nu?'haigom':'da');r.giay=o.giay||(tre?'#e6e2d8':gia?'#4a3a30':nu?'#5a2a30':'#3a2f2a')
+ if(o.rau&&o.rauDai===undefined)r.rauDai=.055
+ return r}
+export const dungG=f=>{const g=new Gom();f(g);return g.khuon()}
+// chân theo tư thế
+export const chanDang=(tu,o)=>dungG(g=>{
+ const x=o.nu?.08:.083,B={dung:[[.096,.5,.022],[.108,.073,-.022]],ghe:[[.12,.5,.4],[.12,.073,.42]],thap:[[.15,.44,.34],[.14,.073,.3]],bet:[[.36,.13,.25],[-.08,.08,.38]]}[tu],h=HONG[tu],nu=o.nu&&tu!=='bet'?.86:1
+ for(const s of[-1,1]){const q=B[1],lui=tu==='bet'?(s>0?.03:-.03):0;dungChan(g,o,s,[[s*x,h-(tu==='dung'?0:.0),-.012],[s*B[0][0]*nu,B[0][1],B[0][2]],[s*q[0]*nu,q[1],q[2]+lui]],o.ct,tu==='bet'?{khongGiay:1}:{});if(tu==='bet')g.cau([s*q[0]-s*.045,q[1]-.012,q[2]+lui+.012],.05,o.tat||'#d8d2c4',[1.9,.8,1],10)}
+ g.trong(new T.Matrix4().makeTranslation(0,h,0),()=>dungHong(g,o,o.ct,{ngoi:tu!=='dung'}))})
+export const thanDang=(o,p)=>dungG(g=>{const t=dungThan(g,{...o,khongTa:1,tapde:0},o.ct);dungKhan(g,o,t,o.ct);dungTui(g,o,t,o.ct);if(p)p.dangThan=t})
+const yemDang=o=>dungG(g=>{const t=dungThan(new Gom(),{...o,khongTa:1},0);dungTapDe(g,o,o.ct,{...t,ngoi:0})})
+export const dauDang=(o,p)=>dungG(g=>{p.H=dungDauDu(g,o,o.ct)})
+const DAY=[[0,l1+0,0],[0,0,0],[0,-CO_TAY,0]]
+export const tayTren=o=>dungG(g=>dungTay(g,o,[[0,0,0],[0,-l1,0],[0,-l1-CO_TAY,0]],o.ct,{s:1,doan:[0,1]}))
+export const tayDuoi=(o,s)=>dungG(g=>dungTay(g,o,DAY,o.ct,{s,doan:[1,1.93],khongBan:1}))
+export const banDang=(o,s,co)=>dungG(g=>g.trong(new T.Matrix4().makeTranslation(0,-CO_TAY-.004,0),()=>dungBanTay(g,s,{...o,to:o.tuoi===0?1:o.nu?.92:1,co,cai:co>.7?.85:.35},o.ct)))
+// hai chân bước rời khớp cho người đi lại trong chương: p.cd=[trái,phải,mông], mỗi chân có .g là cẳng
+export const chanBuoc=p=>{
+ const o=p.o2,m=f=>{const x=new T.Mesh(dungG(f),mMin);x.castShadow=true;return x},chan=(g,s,a,b)=>dungChan(g,o,s,[[0,a,0],[0,b,0],[0,b-.43,0]],o.ct,{doan:a?0:1})
+ p.cd=[-1,1].map(s=>{const a=new T.Group(),b=new T.Group();a.position.set(s*.09,.92,-.01);a.add(m(g=>dungChan(g,o,s,[[0,0,0],[0,-.42,0],[0,-.847,0]],o.ct,{doan:[0,1]})));b.position.y=-.42;b.add(m(g=>dungChan(g,o,s,[[0,.42,0],[0,0,0],[0,-.427,0]],o.ct,{doan:[1,2]})));a.add(b);a.g=b;p.g.add(a);return a})
+ const h=m(g=>g.trong(new T.Matrix4().makeTranslation(0,.92,0),()=>dungHong(g,o,o.ct)));p.g.add(h);p.cd.push(h)}
 export class Nguoi{
- constructor(o={}){this.o=o={da:'#dba67e',...o};this.k=o.k||1;const g=this.g=new T.Group();g.scale.setScalar(this.k);const m=x=>{const q=new T.Mesh(x,mMin);q.castShadow=true;return q}
-  this.than=new T.Group();g.add(this.than);this.than.add(m(thanDang(o)));if(o.tapde){this.yem=m(yemDang(o));this.than.add(this.yem)}this.dau=new T.Group();this.dau.position.set(0,.585,.012);const d=m(dauDang(o));d.position.y=.125;const s=o.dauTo||1;this.dau.scale.setScalar(s);this.dau.add(d);this.than.add(this.dau)
-  this.mieng=m(new Khoi().o(0,0,0,.019,'#5a1d1a',[1.05,.75,.4],9).gop());this.mieng.position.set(0,.066,.0885);this.mieng.castShadow=false;this.dau.add(this.mieng)
-  this.mi=m(new Khoi().o(-.037,.137,.0835,.0185,o.da,[1.15,.8,.8],8).o(.037,.137,.0835,.0185,o.da,[1.15,.8,.8],8).gop());this.mi.visible=false;this.dau.add(this.mi)
-  this.bong=bongDat(0,.012,.08,.95);g.add(this.bong);this.t=[-1,1].map(s=>{const a=m(tayTren(o)),b=m(tayDuoi(o,s));this.than.add(a,b);a.position.set(s*.19,.455,0);return{s,a,b,p:V(s*.27,-.04,.06),d:V(s*.27,-.04,.06)}});this.ch={};this.xoay=0;this.q=0;this.cui=0;this.cu=0;this.nhinDi=null;this.ty=this.tx=0;this.noiT=0;this.lac=Math.random()*9;this.f=1;this.nhay=0;this.tuThe(o.tu||'dung')}
+ constructor(o={}){this.o=o={da:'#dba67e',...o};const o2=this.o2=doiDo(o);o2.ct=o.ct??2;this.k=o.k||1;const g=this.g=new T.Group();g.scale.setScalar(this.k);g.userData.ng=this;const m=x=>{const q=new T.Mesh(x,mMin);q.castShadow=true;return q}
+  this.than=new T.Group();g.add(this.than);this.ngucM=m(thanDang(o2,this));this.than.add(this.ngucM);if(o.tapde){this.yem=m(yemDang(o2));this.than.add(this.yem)}this.dau=new T.Group();this.dau.position.set(0,.562,.012);const d=m(dauDang(o2,this));d.position.y=.125;d.scale.setScalar(1.095);const s=o.dauTo||1;this.dau.scale.setScalar(s);this.dau.add(d);this.than.add(this.dau)
+  const c=CHO_MIENG(this.H);this.mieng=m(dungG(g=>dungMiengMo(g,o2,this.H)));this.mieng.position.set(0,.125+c[1]*1.095,c[2]*1.095+.0012);this.mieng.castShadow=false;this.mieng.visible=false;this.dau.add(this.mieng)
+  this.mi=m(dungG(g=>dungMi(g,o2,this.H,o2.ct)));this.mi.position.y=.125;this.mi.scale.setScalar(1.095);this.mi.castShadow=false;this.mi.visible=false;this.dau.add(this.mi)
+  const v=VAI(o2);this.bong=bongDat(0,.012,.08,.95);g.add(this.bong);this.t=[-1,1].map(s=>{const a=m(tayTren(o2)),b=m(tayDuoi(o2,s)),mo=m(banDang(o2,s,.3));b.add(mo);this.than.add(a,b);a.position.set(s*(v-.013),.443,0);return{s,a,b,mo,n0:1,kep:0,p:V(s*.24,-.04,.06),d:V(s*.24,-.04,.06)}});this.ch={};this.xoay=0;this.q=0;this.cui=0;this.cu=0;this.nhinDi=null;this.ty=this.tx=0;this.noiT=0;this.lac=Math.random()*9;this.f=1;this.nhay=0;this.tuThe(o.tu||'dung')}
+ // nắm tay i (0 trái, 1 phải); để null thì tự nắm khi trong tay có đồ
+ nam(i,x=true){this.t[i].giu=x;return this}
+ nhinTay(q){let x=q.giu;if(x===undefined||x===null){x=false;for(const c of q.b.children)if(c!==q.mo&&c!==q.dong&&c.visible){x=true;break}}if(x===q.kep)return;q.kep=x;if(x&&!q.dong){q.dong=new T.Mesh(banDang(this.o2,q.s,1.05),mMin);q.dong.castShadow=true;q.b.add(q.dong)}q.mo.visible=!x;if(q.dong)q.dong.visible=x}
  // đổi tư thế: dung, ghe (ghế cao), thap (ghế con), bet (xếp bằng)
- tuThe(t,cao=0){this.tu=t;for(const k in this.ch)this.ch[k].visible=false;if(!this.ch[t]){const q=this.ch[t]=new T.Mesh(chanDang(t,this.o),mMin);q.castShadow=true;this.g.add(q)}this.ch[t].visible=true;this.h=HONG[t];this.bong.scale.set(t==='bet'?1.25:.95,1,t==='bet'?1.15:t==='dung'?.8:1.15);this.bong.position.z=t==='dung'?.04:.16;this.than.position.y=this.h;this.nghi();for(const q of this.t)q.p.copy(q.d);return this}
- nghi(){for(const q of this.t){if(this.tu==='dung')q.d.set(q.s*.265,-.05,.07);else if(this.tu==='bet')q.d.set(q.s*.25,.06,.3);else q.d.set(q.s*.15,.09,.35)}return this}
+ tuThe(t,cao=0){this.tu=t;for(const k in this.ch)this.ch[k].visible=false;if(!this.ch[t]){const q=this.ch[t]=new T.Mesh(chanDang(t,this.o2),mMin);q.castShadow=true;this.g.add(q)}this.ch[t].visible=true;this.h=HONG[t];this.bong.scale.set(t==='bet'?1.25:.95,1,t==='bet'?1.15:t==='dung'?.8:1.15);this.bong.position.z=t==='dung'?.04:.16;this.than.position.y=this.h;this.nghi();for(const q of this.t)q.p.copy(q.d);return this}
+ nghi(){for(const q of this.t){if(this.tu==='dung')q.d.set(q.s*(VAI(this.o2)+.045),-.085,.035);else if(this.tu==='bet')q.d.set(q.s*.25,.06,.3);else q.d.set(q.s*.15,.09,.35)}return this}
  // đặt chỗ: toạ độ cha, hướng mặt
  dat(x,y,z,ry=0){this.g.position.set(x,y,z);this.g.rotation.y=this.q=this.xoay=ry;return this}
  tay(i,x,y,z){this.t[i].d.set(x,y,z);return this}
@@ -74,16 +83,16 @@ export class Nguoi{
  noi(g){this.noiT=g}
  cong(p){this.dau.getWorldPosition(p);return p}
  buoc(dt,gio){const e=Math.min(1,dt*7),t=gio+this.lac;this.q+=goc(this.xoay-this.q)*Math.min(1,dt*4.5);this.g.rotation.y=this.q
-  this.cu+=(this.cui-this.cu)*Math.min(1,dt*4);this.than.rotation.x=this.cu+Math.sin(t*1.5)*.012;this.than.rotation.z=Math.sin(t*.63)*.014;this.than.position.y=this.h+Math.sin(t*1.5)*.003
+  this.cu+=(this.cui-this.cu)*Math.min(1,dt*4);this.than.rotation.x=this.cu+Math.sin(t*1.5)*.012;this.than.rotation.z=Math.sin(t*.63)*.014;this.than.position.y=this.h+Math.sin(t*1.5)*.003;this.ngucM.scale.set(1+.005*Math.sin(t*1.5),1,1+.012*Math.sin(t*1.5))
   let y=Math.sin(t*.37)*.12,x=0;if(this.nhinDi){const w=V(0,0,0);this.dau.getWorldPosition(w);const d=this.nhinDi.clone().sub(w);const u=this.than.getWorldQuaternion(new T.Quaternion()).invert();d.applyQuaternion(u);y=kep(Math.atan2(d.x,d.z),-1.15,1.15);x=kep(-Math.atan2(d.y,Math.hypot(d.x,d.z)),-.7,.6)}
   this.ty+=(y-this.ty)*Math.min(1,dt*5);this.tx+=(x-this.tx)*Math.min(1,dt*5);const n=this.noiT>0;this.dau.rotation.set(this.tx+(n?Math.sin(t*6.1)*.035:Math.sin(t*.8)*.015),this.ty,n?Math.sin(t*3.3)*.04:Math.sin(t*.5)*.02,'YXZ')
-  this.noiT-=dt;const h=n?.35+.65*Math.abs(Math.sin(t*9.3)*Math.sin(t*5.7+1)):.0;this.mieng.scale.set(n?1:.6,Math.max(.01,h),1);this.mieng.visible=n
+  this.noiT-=dt;const h=n?.35+.65*Math.abs(Math.sin(t*9.3)*Math.sin(t*5.7+1)):.0;this.mieng.scale.set(1.02-.12*h,Math.max(.16,h),1);this.mieng.visible=n
   this.nhay-=dt;if(this.nhay<-.12)this.nhay=1.6+Math.random()*3.4;this.mi.visible=this.nhay<0
-  for(const q of this.t){q.p.lerp(q.d,e);const S=q.a.position,d=q.p.clone().sub(S);let l=d.length();if(l<.12){d.set(q.s*.05,-.1,.1);l=d.length()}const L=Math.min(l,l1+l2-.004);d.multiplyScalar(1/l);const c=(l1*l1+L*L-l2*l2)/(2*l1*L),h=l1*Math.sqrt(Math.max(0,1-c*c));const P=V(q.s*.75,-.65,-.5);P.addScaledVector(d,-P.dot(d)).normalize();const E=d.clone().multiplyScalar(l1*c).addScaledVector(P,h);q.a.quaternion.setFromUnitVectors(QU,E.clone().normalize());q.b.position.copy(S).add(E);q.b.quaternion.setFromUnitVectors(QU,d.multiplyScalar(L).sub(E).normalize())}}
+  for(const q of this.t){this.nhinTay(q);q.p.lerp(q.d,e);const S=q.a.position,d=q.p.clone().sub(S);let l=d.length();if(l<.12){d.set(q.s*.05,-.1,.1);l=d.length()}const L=Math.min(l,l1+l2-.004);d.multiplyScalar(1/l);const c=(l1*l1+L*L-l2*l2)/(2*l1*L),h=l1*Math.sqrt(Math.max(0,1-c*c));const P=V(q.s*(this.tu==='dung'?.2:.42),-.6,-.7);P.addScaledVector(d,-P.dot(d)).normalize();const E=d.clone().multiplyScalar(l1*c).addScaledVector(P,h);q.a.quaternion.setFromUnitVectors(QU,E.clone().normalize());q.b.position.copy(S).add(E);q.b.quaternion.setFromUnitVectors(QU,d.multiplyScalar(L).sub(E).normalize())}}
  banTay(i,p){const q=this.t[i];q.b.updateWorldMatrix(true,false);return p.set(0,-l2-.05,0).applyMatrix4(q.b.matrixWorld)}
 }
 // hai bàn tay của mình, gắn theo máy quay; o.ao màu tay áo
-export const tayMinh=(ao,da='#dba67e')=>{const g=new T.Group();g.t=[-1,1].map(s=>{const o={ao,da},m=new T.Mesh(tayDuoi(o,s),mMin);const n=new T.Mesh(new Khoi().ong([0,0,0],[0,.32,0],.051,.062,ao,10).gop(),mMin);const q=new T.Group();q.add(m,n);g.add(q);q.s=s;return q})
+export const tayMinh=(ao,da='#dba67e')=>{const g=new T.Group();g.t=[-1,1].map(s=>{const o={ao:'khoac',mau:ao,phu:mauCua(ao).clone().multiplyScalar(.7),da,ct:3,tuoi:1},m=new T.Mesh(tayDuoi(o,s),mMin),bt=new T.Mesh(banDang(o,s,.42),mMin);const n=new T.Mesh(new Khoi().ong([0,0,0],[0,.32,0],.054,.064,ao,14).gop(),mMin);const q=new T.Group();q.add(m,n,bt);g.add(q);q.s=s;return q})
  // vòng hạt nhận ở chùa Gạo: đeo cổ tay trái, chỉ hiện khi đã có
  {const v=hinhVong(.042);v.position.y=-l2+.022;v.castShadow=false;g.t[0].add(v);g.vong=v;theoLoc(()=>{v.visible=coLoc('vong')})}
  // đặt bàn tay ở p, cánh tay kéo về phía khuỷu e (toạ độ của nhóm)

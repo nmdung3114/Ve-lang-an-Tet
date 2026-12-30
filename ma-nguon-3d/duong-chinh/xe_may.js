@@ -6,7 +6,7 @@ export const taoXeMay=c=>{
 const{T,D,DT,cam,sc,$,den,GH,NGA,tuyen,DAN,tay,tt}=c,{V,PI,pt,at}=D,B=document.body
 const kep=(x,a,b)=>Math.max(a,Math.min(b,x)),chuan=a=>Math.atan2(Math.sin(a),Math.cos(a)),muot=t=>t*t*(3-2*t)
 // nửa lòng đường xe được chạy và làn phải quen đi; tuyến chưa biết thì lấy số an toàn nhất
-const RONG=[2,3.15,3.15,3.15],LAN=[.95,1.5,1.5,1.5],rong=k=>RONG[k]||2,lan=k=>LAN[k]||.95
+const RONG=[2,3.15,3.15,3.15,2.6],LAN=[.95,1.5,1.5,1.5,1.25],rong=k=>RONG[k]||2,lan=k=>LAN[k]||.95
 const VT=10.2,VTD=8.4
 // ===== hình xe, mũi hướng +z, bên phải xe là -x
 let X=null
@@ -98,6 +98,8 @@ let sau=true // góc nhìn: true từ sau xe, false từ chỗ người lái
 const A0=V(0,0,0),QA=new T.Quaternion(),QB=new T.Quaternion(),EU=new T.Euler(0,0,0,'YXZ'),PB=V(0,0,0)
 const goc0=(s,hh)=>{const t=at(s)[1];return Math.atan2(-t.x*hh,-t.z*hh)},huong=w=>[-Math.sin(w),-Math.cos(w)]
 // chiếu một điểm về toạ độ (s,d) của tuyến chứa s0
+// cuối tuyến k theo chiều h có nối thẳng sang tuyến khác không: trả s ở tuyến kia
+const noiTiep=(k,h)=>{const m=GH[k][h>0?1:0];for(const[a,b]of c.NOI_DAU){if(a===m)return b;if(b===m)return a}return null}
 const chieu=(p,s0)=>{let s=s0;const k=tuyen(s0);for(let i=0;i<4;i++){const[a,t]=at(s);s+=(p.x-a.x)*t.x+(p.z-a.z)*t.z;s=kep(s,GH[k][0],GH[k][1])}const[a,t]=at(s);return[s,-(p.x-a.x)*t.z+(p.z-a.z)*t.x]}
 const mocPha=l=>{const q=den[den.length-1];if(l){if(!q.userData.giu)q.userData.giu='xe'}else if(q.userData.giu==='xe'){q.userData.giu=0;q.intensity=0;c.veLai()}}
 const anTay=x=>{for(const m of cam.children)m.traverse(q=>q.layers.set(x?7:0))}
@@ -152,7 +154,7 @@ const chay=(dt,a,b)=>{const duoc=c.duocDi();$('xm').classList.toggle('co',duoc||
   // khúc cua phía trước
   const s2=kep(s+h*(4+v*1.1),GH[k][0],GH[k][1]),cv=Math.abs(chuan(goc0(s2,h)-goc0(s,h)))/Math.max(3,Math.abs(s2-s));if(cv>.004)vm=Math.min(vm,Math.max(4.5,Math.sqrt(2.6/cv)))
   // ngã rẽ
-  const re=duongRe(s,h),cuoi=k===1&&h>0?1e9:k===3&&h<0?-1e9:h>0?GH[k][1]:GH[k][0];let het=(cuoi-s)*h,laNga=false;for(const e of re){vm=Math.min(vm,5.2+Math.max(0,e.con-7)*.55);if((cuoi-e.u)*h<15){laNga=true;het=Math.min(het,e.con-.5)}}
+  const re=duongRe(s,h),cuoi=noiTiep(k,h)!==null?h*1e9:h>0?GH[k][1]:GH[k][0];let het=(cuoi-s)*h,laNga=false;for(const e of re){vm=Math.min(vm,5.2+Math.max(0,e.con-7)*.55);if((cuoi-e.u)*h<15){laNga=true;het=Math.min(het,e.con-.5)}}
   let e=null;if(re.length&&re[0].con<8.5){if(tu){if(laNga||re.some(q=>h>0&&tuyen(q.v)===0)){const G=q=>{const g=GH[tuyen(q.v)];return q.q>0?g[1]-q.v:q.v-g[0]};e=re.reduce((x,y)=>G(y)>G(x)?y:x)}}else if(Math.abs(b)>.42)e=re.find(q=>Math.abs(q.goc)>.45&&Math.sign(q.goc)===Math.sign(b))||null}
   if(e&&e.con>-.5)reVao(e)
   vm=Math.min(vm,Math.sqrt(5*Math.max(0,het-1.2)))
@@ -162,7 +164,7 @@ const chay=(dt,a,b)=>{const duoc=c.duocDi();$('xm').classList.toggle('co',duoc||
   v+=kep(vm-v,-(ph?6.5:vm<v-3?6:3.2)*dt,(3.6-.16*v)*dt);if(v<.02)v=0
   // giữ làn, lái theo cần, tự lách
   const e2=rong(k),r=tt.d*h;if(tu)rT+=(lan(k)-rT)*Math.min(1,dt*.9);else rT=kep(rT+b*3.6*dt*Math.min(1,v/2.5),-e2,e2);let rA=rT;if(O.length){let tot=1e9;for(let i=-9;i<=9;i++){const x=i/9*e2;let g=Math.abs(x-rT)*.55+Math.abs(x-r)*.25;for(const[L,o,vo,ga]of O){const vr=v-vo;if(L<-1.5||(vr<.3&&L>3.5))continue;const tg=Math.max(0,L-1.5)/Math.max(.8,vr);if(tg>2.6)continue;const cach=Math.abs(x-(r+o));if(cach<ga)g+=(1-cach/ga*.7)*5*(1.15-tg/2.6)}if(g<tot){tot=g;rA=x}}}
-  const pT=v<.15?0:kep(Math.atan((rA-r)*1.7/Math.max(2.2,v)),-.5,.5),c0=psi;psi+=(pT-psi)*Math.min(1,dt*5);const w0=W;{const x=s+h*v*Math.cos(psi)*dt;/* cuối tuyến 2 nối liền đầu tuyến 4 */tt.s=k===1&&x>GH[1][1]-.05?GH[3][0]+.05:k===3&&x<GH[3][0]+.05&&h<0?GH[1][1]-.05:kep(x,GH[k][0]+(k===3?.06:.3),GH[k][1]-(k===1?.06:.3))}tt.d=h*(r+v*Math.sin(psi)*dt);W=goc0(tt.s,h)-psi;if(cong){W=w0;cong=null;if(e)reVao(e);else quayDau()}vt2=chuan(W-w0)/Math.max(dt,.001);P.copy(pt(tt.s,tt.d))}
+  const pT=v<.15?0:kep(Math.atan((rA-r)*1.7/Math.max(2.2,v)),-.5,.5),c0=psi;psi+=(pT-psi)*Math.min(1,dt*5);const w0=W;{const x=s+h*v*Math.cos(psi)*dt;/* hai tuyến nối đầu vào nhau thì chạy thẳng sang */const nt=noiTiep(k,h);if(nt!==null&&(h>0?x>GH[k][1]-.05:x<GH[k][0]+.05)){const g=GH[tuyen(nt)];h=nt===g[0]?1:-1;tt.h=h;tt.s=nt+h*.06}else tt.s=nt!==null?x:kep(x,GH[k][0]+.3,GH[k][1]-.3)}tt.d=h*(r+v*Math.sin(psi)*dt);W=goc0(tt.s,h)-psi;if(cong){W=w0;cong=null;if(e)reVao(e);else quayDau()}vt2=chuan(W-w0)/Math.max(dt,.001);P.copy(pt(tt.s,tt.d))}
  // nghiêng xe, xoay ghi đông, bánh quay
  lac+=(kep(-vt2*v*.075,-.3,.3)-lac)*Math.min(1,dt*5);laiG+=(kep(vt2/Math.max(1.4,v)*1.15,-.5,.5)-laiG)*Math.min(1,dt*7);X.bT.rotation.x+=v*dt/.288;X.bS.rotation.x+=v*dt/.288;rungT+=dt*(9+v*1.6)
  if(!tay.size&&v>.6)nhin*=1-Math.min(1,dt*1.5);if(!tay.size&&v>.6)tt.pit*=1-Math.min(1,dt*1.2)

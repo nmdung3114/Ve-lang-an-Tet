@@ -1,5 +1,7 @@
-// Kho tiếng dùng chung: bộ đệm tính sẵn (24 kHz, tính dần mỗi lần một cái), bộ trộn tổng, tiếng nói bập bẹ, bước chân, nút bấm.
+// Kho tiếng dùng chung: bộ đệm tính sẵn (24 kHz, tính dần mỗi lần một cái), bộ trộn tổng, lời thoại, bước chân, nút bấm.
 // Mọi thứ tự tổng hợp, không dùng bản ghi nào.
+import{noiTieng,dungNoi,dangNoi,noiVaoLoa,phatXa,kieuNoi}from'./giong_noi.js'
+import{CH,bienKenh,ngheCH}from'./cau_hinh_am.js'
 const SR=24000,TAU=Math.PI*2,R=()=>Math.random()*2-1
 // ===== cộng dồn tiếng vào mảng =====
 // khi GHI là mảng thì chưa tính ngay mà xếp từng bước nhỏ vào đó, để làm dần mỗi khung một ít
@@ -11,6 +13,8 @@ const xi=dan((z,t,d,f,q,a,vao=.002)=>{const i0=Math.max(0,t*SR|0),n=Math.min(z.l
 // tiếng kêu đổi cao độ: f0→f1 trong d giây, hình chuông
 const keu=dan((z,t,d,f0,f1,a,h2=0)=>{const i0=t*SR|0,n=d*SR|0;let p=0;for(let i=0;i<n&&i0+i<z.length;i++){const u=i/n,e=Math.sin(Math.PI*Math.min(1,u*1.02))**.7;p+=TAU*f0*Math.pow(f1/f0,u)/SR;z[i0+i]+=a*e*(Math.sin(p)+h2*Math.sin(2*p))}})
 const chuan=(z,v=.9)=>{let m=1e-6;for(const x of z)m=Math.max(m,Math.abs(x));m=v/m;for(let i=0;i<z.length;i++)z[i]*=m;return z}
+// cho tệp khác dùng để thêm tiếng mới vào kho
+export const CONG={tinhNgay:f=>{const g=GHI;GHI=null;try{f()}finally{GHI=g}},SR,TAU,R,dan,reo,xi,keu,chuan,bop:(...a)=>bop(...a)},themMau=o=>{Object.assign(MAU,o)}
 // ===== công thức từng tiếng: [giây, hàm] =====
 const MAU={
  xao:[2,z=>{for(let i=0;i<z.length;i++)z[i]=R()}],
@@ -35,7 +39,14 @@ const MAU={
  de:[3,z=>{for(let j=0;j<4;j++)for(let p=0;p<3;p++)keu(z,j*.75+p*.055,.042,4150,4100,.7);for(let j=0;j<3;j++)for(let p=0;p<6;p++)keu(z,.4+j+p*.036,.026,3420,3400,.28);for(const t of[.62,2.12])keu(z,t,.11,640,560,.16,.5)}],
  b_nhua1:[.2,z=>{xi(z,0,.012,480,.8,1);xi(z,.012,.02,1300,.7,.42,.004);reo(z,0,165,.8,.018)}],b_nhua2:[.2,z=>{xi(z,0,.013,420,.8,1);xi(z,.016,.024,1650,.7,.36,.005);reo(z,0,150,.8,.018)}],
  b_gach1:[.2,z=>{xi(z,0,.008,900,.9,1);reo(z,0,390,.7,.014);reo(z,0,1240,.3,.009)}],b_gach2:[.2,z=>{xi(z,0,.008,1050,.9,1);reo(z,0,430,.7,.013);xi(z,.02,.012,2200,.8,.3)}],
+ b_dat1:[.25,z=>{xi(z,0,.016,340,.8,1,.004);xi(z,.012,.03,1500,.6,.35,.01)}],b_dat2:[.25,z=>{xi(z,0,.017,300,.8,1,.004);xi(z,.016,.034,1250,.6,.35,.012)}],
+ b_go1:[.35,z=>{reo(z,0,128,.9,.045);reo(z,0,262,.5,.03);reo(z,0,610,.25,.012);xi(z,0,.008,900,.8,.5)}],b_go2:[.35,z=>{reo(z,0,142,.9,.042);reo(z,0,287,.5,.028);xi(z,0,.008,1000,.8,.5)}],
+ // cầu tre: thân ống kêu cộp, tre cọ kẽo kẹt
+ b_tre1:[.7,z=>{for(const[f,a,d]of[[310,1,.035],[655,.6,.024],[1240,.3,.012]])reo(z,0,f,a,d);xi(z,0,.006,1500,.8,.4);ket(z,.09,.34,420,560)}],b_tre2:[.6,z=>{for(const[f,a,d]of[[345,1,.032],[720,.55,.022],[1390,.3,.012]])reo(z,0,f,a,d);xi(z,0,.006,1700,.8,.4);ket(z,.12,.26,610,470)}],
+ b_nuoc1:[.6,z=>{xi(z,0,.06,700,.7,.8,.01);for(let i=0;i<7;i++)keu(z,.04+Math.random()*.3,.05,420+Math.random()*500,900+Math.random()*700,.25)}],b_nuoc2:[.6,z=>{xi(z,0,.07,560,.7,.8,.012);for(let i=0;i<6;i++)keu(z,.05+Math.random()*.32,.055,380+Math.random()*400,800+Math.random()*700,.25)}],
  b_co1:[.3,z=>{for(let i=0;i<6;i++)xi(z,.012*i+.01*Math.random(),.014,2100+900*R(),.7,.6,.006)}],b_co2:[.3,z=>{for(let i=0;i<5;i++)xi(z,.016*i+.01*Math.random(),.016,1700+800*R(),.7,.6,.006)}]}
+// kẽo kẹt: chuỗi xung ma sát đổi nhịp, qua thân tre
+const ket=(z,t,d,f0,f1)=>{let u=0;while(u<d){const q=u/d;reo(z,t+u,f0+(f1-f0)*q,.16*Math.sin(Math.PI*q),.006,.02);u+=1/(38+34*q)}}
 // bóp đỉnh cho dày tiếng
 const bop=dan((z,k)=>{chuan(z,1);const m=Math.tanh(k);for(let i=0;i<z.length;i++)z[i]=Math.tanh(k*z[i])/m})
 const phao=(z,k,n)=>{phao0(z,k);phaoX(z,n)},phao0=dan((z,k)=>{const m=z.length;let a=0,b=0,p=0;for(let i=0;i<m;i++){const t=i/SR,x=R(),c=Math.min(.5,.02+.42*Math.exp(-t*7));a+=(x-a)*c;b+=(a-b)*c;p+=TAU*(62+90*Math.exp(-t*22))/SR/k;z[i]=(b*3.4*Math.exp(-t*4.2/k)+.7*Math.sin(p)*Math.exp(-t*7))*Math.min(1,t*300)}});
@@ -64,44 +75,60 @@ export const BO=ac=>{let K=KHO.get(ac);if(K)return K;const L={},TG={},PG={};let 
  let hi=0,dang=[],di=0
  K={lay,phat,no:(ten,t,v,ra,r=1,o)=>phat(lay(ten),t,v,ra,r,o),
   day(m,t,v,ra,l){const k=mauDay(gan(m)),r=440*Math.pow(2,(m-69)/12)/k.f;nhan(phat(k.b,t,v,ra,r),r,t,l)},phim(m,t,v,ra){const k=mauPhim(gan(m));phat(k.b,t,v,ra,440*Math.pow(2,(m-69)/12)/k.f)},
+  // xếp thêm tiếng cần làm sẵn vào cuối hàng
+  xep(ds){for(const t of ds)HANG.push(typeof t==='function'?t:()=>layDan(t))},co:t=>!!L[t],dem,
   chuan(ms=2){if(hi>=HANG.length&&di>=dang.length)return false;const t=performance.now();do{if(di<dang.length)dang[di++]();else if(hi<HANG.length){dang=HANG[hi++]()||[];di=0}else return false}while(performance.now()-t<ms);return true},
   // đủ nhạc cụ để vào khúc chưa
   get san(){return hi>CAN},
   // null khi chưa trộn đủ giọng
   dam:()=>dam};KHO.set(ac,K);return K}
 // ===== bộ trộn tổng: nén nhẹ, thêm hoạ âm cho loa nhỏ, chặn đỉnh ở -1,3 dBFS =====
-export const taoTong=(ac,ra)=>{const c=ac.createDynamicsCompressor();c.threshold.value=-17;c.knee.value=12;c.ratio.value=3.5;c.attack.value=.004;c.release.value=.2
- const l=ac.createBiquadFilter(),w=ac.createWaveShaper(),h=ac.createBiquadFilter(),l2=ac.createBiquadFilter(),g=ac.createGain();l.type=l2.type='lowpass';l.frequency.value=210;h.type='highpass';h.frequency.value=330;l2.frequency.value=1300;g.gain.value=.6;const u=new Float32Array(513);for(let i=0;i<513;i++){const x=i/256-1;u[i]=Math.tanh(3.2*x+.7)-Math.tanh(.7)}w.curve=u;ra.connect(l).connect(w).connect(h).connect(l2).connect(g).connect(c);ra.connect(c)
- const s=ac.createWaveShaper(),v=ac.createGain(),z=new Float32Array(2049);v.gain.value=.4;for(let i=0;i<2049;i++){const x=(i/1024-1)/.4,a=Math.abs(x);z[i]=Math.sign(x)*(a<.62?a:.62+.24*Math.tanh((a-.62)/.24))}s.curve=z;c.connect(v).connect(s);return s}
+// Các kênh: ra (hiệu ứng, mọi chương nối thẳng vào), nhac, nen, noi. Mỗi kênh có thanh trượt riêng rồi mới vào bộ nén, sau cùng là mức Tổng
+const KENH=new WeakMap()
+export const layKenh=(ac,ra)=>KENH.get(ac)||{nhac:ra,nen:ra,noi:ra,hieu:ra}
+export const taoTong=(ac,ra)=>{
+ const nut=v=>{const g=ac.createGain();g.gain.value=v;return g}
+ const tron=nut(1),cong=nut(ra.gain.value),hieu=nut(bienKenh('hieu')),nhac=nut(bienKenh('nhac')),nen=nut(bienKenh('nen')),noi=nut(bienKenh('noi')),tong=nut(bienKenh('tong'))
+ ra.connect(hieu).connect(tron);for(const x of[nhac,nen,noi])x.connect(cong);cong.connect(tron)
+ // khung chỉ đóng mở nút ra (tắt tiếng, về màn đầu): ba kênh kia đóng mở theo đúng lệnh đó
+ for(const f of['setTargetAtTime','setValueAtTime','linearRampToValueAtTime']){const cu=ra.gain[f].bind(ra.gain);ra.gain[f]=(...a)=>{cu(...a);cong.gain[f](...a);return ra.gain}}
+ const K={nhac,nen,noi,hieu,tong,cong};KENH.set(ac,K);ngheCH(ma=>{if(K[ma])K[ma].gain.setTargetAtTime(bienKenh(ma),ac.currentTime,.05)})
+ const c=ac.createDynamicsCompressor();c.threshold.value=-17;c.knee.value=12;c.ratio.value=3.5;c.attack.value=.004;c.release.value=.2
+ // thêm hoạ âm của tiếng trầm cho loa điện thoại
+ const l=ac.createBiquadFilter(),w=ac.createWaveShaper(),h=ac.createBiquadFilter(),l2=ac.createBiquadFilter(),g=nut(.6);l.type=l2.type='lowpass';l.frequency.value=210;h.type='highpass';h.frequency.value=330;l2.frequency.value=1300
+ const u=new Float32Array(513);for(let i=0;i<513;i++){const x=i/256-1;u[i]=Math.tanh(3.2*x+.7)-Math.tanh(.7)}w.curve=u;tron.connect(l).connect(w).connect(h).connect(l2).connect(g).connect(c);tron.connect(c)
+ // chặn đỉnh ở 0,86
+ const s=ac.createWaveShaper(),v=nut(.4),z=new Float32Array(2049);for(let i=0;i<2049;i++){const x=(i/1024-1)/.4,a=Math.abs(x);z[i]=Math.sign(x)*(a<.62?a:.62+.24*Math.tanh((a-.62)/.24))}s.curve=z;c.connect(v).connect(s).connect(tong);return tong}
 // nút phụ với độ to riêng, dùng lại theo mức
 export const kenh=(l,v)=>{if(!l||v===1)return l;const m=l.ra._k||(l.ra._k=new Map());let g=m.get(v);if(!g){g=l.ac.createGain();g.gain.value=v;g.connect(l.ra);m.set(v,g)}return{ac:l.ac,ra:g}}
 // bọc một bộ tiếng để mỗi hàm có độ to riêng: MUC={ten:hệ số}; hàm bên trong lấy loa bằng boc.lay()
 export const taoBoc=(k,chung=1)=>{let he=1;return{lay:()=>kenh(k.loa(),Math.round(chung*he*100)/100),boc(o,MUC){for(const n in MUC){const f=o[n];if(f)o[n]=function(...a){const c=he;he=MUC[n];try{return f.apply(this,a)}finally{he=c}}}return o}}}
-// ===== tiếng nói bập bẹ: lấy dấu thanh và nguyên âm của câu làm cao độ, không thành lời =====
-const NG={a:0,ă:1,â:1,e:2,ê:3,i:4,y:4,o:5,ô:6,ơ:7,u:8,ư:7},THANH={'\u0301':[1.02,1.38],'\u0300':[.88,.74],'\u0309':[.95,.92],'\u0303':[1.05,1.32],'\u0323':[.86,.66]}
-const am=w=>{let th=[1,1.02],v=0;const d=w.toLowerCase().normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g,c=>{th=THANH[c];return''}).normalize('NFC');for(const c of d)if(c in NG){v=NG[c];break}return[th,v]}
-const nguoi=ten=>{let h=7;for(const c of ten)h=(h*31+c.charCodeAt(0))%997;const e=(h/997-.5)*.26;if(/^(Bọn|Tí|Na\b|Bé|Cu |Em|Lũ|Mấy đứa|Hai em)/.test(ten))return[305*(1+e),1.22,.105];if(/^(Bà|Cụ bà|Vãi)/.test(ten))return[188*(1+e),1.1,.15];if(/^(Mẹ|Cô|Chị|Mợ|Dì|Thím|Linh|Bên nữ|Hương|Lan|Mai|Thảo)/.test(ten))return[222*(1+e),1.14,.125];if(/^(Ông|Cụ|Sư|Bác|Thầy)/.test(ten))return[112*(1+e),.98,.155];if(/^Mình/.test(ten))return[165,1.06,.115];return[(h%2?205:135)*(1+e*.7),h%2?1.12:1,.13]}
-let truoc=null
-export const bapBe=(l,ten,cau,to=1)=>{const{ac,ra}=l,t0=ac.currentTime+.03,W=cau.split(/\s+/).map(w=>w.replace(/[^\p{L}]/gu,'')).filter(Boolean),n=Math.min(11,Math.max(2,Math.round(W.length*.75)));if(!W.length)return 0;let[f,k,d]=nguoi(ten);const cuoi=/!\s*$/.test(cau)?1.08:/\?\s*$/.test(cau)?1.18:.92
- const o=ac.createOscillator(),lp=ac.createBiquadFilter(),A=ac.createBiquadFilter(),B=ac.createBiquadFilter(),ga=ac.createGain(),gb=ac.createGain(),e=ac.createGain(),ra2=ac.createGain();o.type='sawtooth';lp.type='lowpass';lp.frequency.value=2900;A.type=B.type='bandpass';A.Q.value=3.2;B.Q.value=5;ga.gain.value=1;gb.gain.value=.55;e.gain.value=0;ra2.gain.value=.44*to;o.connect(A).connect(ga).connect(e);o.connect(B).connect(gb).connect(e);e.connect(lp).connect(ra2).connect(ra);let t=t0;o.frequency.setValueAtTime(f,t0)
- for(let i=0;i<n;i++){const[th,v]=am(W[Math.floor(i*W.length/n)]),h=d*(.85+.35*Math.random())*(i===n-1?1.45:1),q=f*(i>=n-2?cuoi:1)*(1+.05*R());o.frequency.setValueAtTime(q*th[0],t);o.frequency.linearRampToValueAtTime(q*th[1],t+h*.85);A.frequency.setTargetAtTime(NA[v][0]*k,t,.014);B.frequency.setTargetAtTime(NA[v][1]*k,t,.014);e.gain.setTargetAtTime(1,t,.012);e.gain.setTargetAtTime(.0,t+h*.62,.022);t+=h}
- o.start(t0);o.stop(t+.15);const m={g:ra2,het:t+.15};if(truoc&&truoc.ac===ac&&truoc.het>t0)truoc.g.gain.setTargetAtTime(0,t0,.02);m.ac=ac;truoc=m;o.onended=()=>ra2.disconnect();return t-t0}
+// ===== lời thoại: tách người nói và câu nói, đọc bằng giong_noi.js =====
 const KHONG=/nhắn|hát|đáp|^(cờ|luật|cách|thi|trò|ván|kết|quà|đặt|bấm|giữ|chạm|còn|giá|tổng|món|việc|hết|mùng|đêm|sáng)(?![\p{L}])/iu,DONG=/^(Cả|Mọi|Bọn|Mấy|Các)/
 export const tachLoi=x=>{const m=/^\s*(\p{Lu}[^:“"!?.]{0,24}):\s*(.+)$/su.exec(x||'');return m&&!KHONG.test(m[1])?[m[1].trim(),m[2]]:null}
 // ===== bước chân, nút bấm, chuyển cảnh, xu, lời thoại: tự nghe trang, không cần sửa nơi gọi =====
 // loa(): {ac,ra} hoặc null khi tắt tiếng; am(): đối tượng nền
 export const taoTiengChung=({loa,am})=>{const $=i=>document.getElementById(i);let cu='',tl=0,bu=0,bx=0,tn=0
  const no=(ten,v,r=1,tre=0,o)=>{const l=loa();if(l)BO(l.ac).no(ten,l.ac.currentTime+tre,v,l.ra,r,o)}
- const noi=x=>{const t=performance.now();if(!x||x===cu&&t-tl<9000)return;cu=x;tl=t;const m=tachLoi(x);if(!m)return;const l=loa();if(!l)return;const d=bapBe(l,m[0],m[1]);if(DONG.test(m[0])){truoc=null;bapBe(l,m[0]+'2',m[1],.6)}const a=am();if(a&&a.nhuong)a.nhuong(d)}
+ noiVaoLoa({loa,am,noi:l=>layKenh(l.ac,l.ra).noi})
+ // câu mới cắt câu cũ; lời dẫn chỉ đọc khi người chơi bật và máy có giọng Việt
+ const noi=x=>{const t=performance.now();if(!x||x===cu&&t-tl<9000)return;cu=x;tl=t;const m=tachLoi(x);if(m)noiTieng(m[0],m[1],{dong:DONG.test(m[0])});else if(CH.dan&&kieuNoi()==='may')noiTieng('',x,{nu:true});else dungNoi()}
  const bam={bdn:()=>no('giay',.32),bddong:()=>no('giay',.24,1.25),viec:()=>{no('nut',.45);no('nut',.32,1.5,.07)},lui:()=>no('nut',.4,.75),ht:null,hp:null,xmcoi:null,num:null}
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const t=performance.now();if(t-tn<60)return;tn=t;const f=b.id in bam?bam[b.id]:()=>no('nut',.4);if(f)f()},true)
  const xem=(id,f)=>{const o=$(id);if(!o||!window.MutationObserver)return;let c=o.classList.contains('co');new MutationObserver(()=>{const x=o.classList.contains('co');if(x!==c){c=x;if(x)f()}}).observe(o,{attributes:true,attributeFilter:['class']})}
- xem('man',()=>no('gio',.3));xem('chon',()=>{no('nut',.16,1.2);no('nut',.14,1.6,.09)});const mung=()=>{const l=loa();if(l)[74,78,81,86].forEach((m,i)=>BO(l.ac).day(m,l.ac.currentTime+.05+i*.11,.3,l.ra))};xem('ketc',mung);xem('ket',mung)
+ xem('man',()=>{no('gio',.3);dungNoi()});xem('chon',()=>{no('nut',.16,1.2);no('nut',.14,1.6,.09)});const mung=()=>{const l=loa();if(l)[74,78,81,86].forEach((m,i)=>BO(l.ac).day(m,l.ac.currentTime+.05+i*.11,.3,l.ra))};xem('ketc',mung);xem('ket',mung)
  {const o=$('loi');if(o&&window.MutationObserver)new MutationObserver(()=>noi(o.textContent)).observe(o,{childList:true,characterData:true,subtree:true})}
  addEventListener('xu',e=>{const n=e.detail||0;no('xu',n>0?.3:.2,n>0?1:.82);if(n>=20)no('xu',.22,1.12,.16)})
+ loaChung=loa
  return{noi,no,
-  // gọi mỗi khung: s,d vị trí; b pha bước; xe: đang ngồi xe
-  buoc(s,d,b,xe){const l0=loa();if(l0)BO(l0.ac).chuan();const n=Math.floor(b/Math.PI);if(n===bu)return;bu=n;if(xe)return;const t=performance.now();if(t-bx<170)return;bx=t;const a=Math.abs(d),m=s<800?(d>5.2||d<-4.8?'co':a<2.5?'nhua':'gach'):s<1430?(a<4?'nhua':'co'):a<4.6?'nhua':'gach';no('b_'+m+(n&1?1:2),m==='co'?.2:.4,.92+.16*Math.random(),0,{pan:n&1?-.12:.12})}}}
+  // gọi mỗi khung: s,d vị trí; b pha bước; xe: đang ngồi xe; loai: mặt đường nếu khung biết rõ (xem buocChan)
+  buoc(s,d,b,xe,loai){const l0=loa();if(l0)BO(l0.ac).chuan();else if(dangNoi())dungNoi();const n=Math.floor(b/Math.PI);if(n===bu)return;bu=n;if(xe)return;const t=performance.now();if(t-bx<170)return;bx=t;const a=Math.abs(d);buocChan(loai||(s<800?(d>5.2||d<-4.8?'co':a<2.5?'duong':'gach'):s<1430?(a<4?'duong':'co'):a<4.6?'duong':'gach'))}}}
+let loaChung=()=>null,chanNao=0
+// Đang có loa thì trả {ac,ra}, tắt tiếng thì null; cho các phần không nằm trong chương
+export const layLoa=()=>loaChung()
+// Một tiếng bước chân. loai: 'duong' | 'gach' | 'co' | 'dat' | 'tre' (cầu tre) | 'go' (sàn gỗ) | 'nuoc' (lội nước)
+const CHAN_TO={duong:['b_nhua',.4],gach:['b_gach',.4],co:['b_co',.22],dat:['b_dat',.36],tre:['b_tre',.42],go:['b_go',.4],nuoc:['b_nuoc',.3]}
+export const buocChan=(loai='duong',to=1)=>{const l=loaChung();if(!l)return;const[ten,v]=CHAN_TO[loai]||CHAN_TO.duong;chanNao^=1;BO(l.ac).no(ten+(chanNao?1:2),l.ac.currentTime,v*to*(.85+.3*Math.random()),l.ra,.92+.16*Math.random(),{pan:chanNao?-.12:.12})}
 // để đo: các tiếng mới
 export const CA=mot=>{const no=(t,v,d=1)=>[d,mot(e=>BO(e.ac).no(t,.1,v,e.ra))];return{'mới: nút':no('nut',.4,.6),'mới: bản đồ':no('giay',.32),'mới: chuyển cảnh':no('gio',.3,1.2),'mới: xu':no('xu',.3),'mới: bước nhựa':no('b_nhua1',.4,.6),'mới: bước gạch':no('b_gach1',.4,.6),'mới: bước cỏ':no('b_co1',.2,.6),
- 'mới: lời bà':[2.5,mot(e=>bapBe({ac:e.ac,ra:e.ra},'Bà hàng xóm','Tối nay nhà bà gói bánh chưng, rỗi thì sang trông nồi với bà.'))],'mới: lời bác':[2.5,mot(e=>bapBe({ac:e.ac,ra:e.ra},'Bác bảo vệ','Cây phượng trong sân vẫn còn đấy. Hè nào cũng đỏ rực.'))],'mới: lời trẻ':[2,mot(e=>bapBe({ac:e.ac,ra:e.ra},'Bọn trẻ','A, có người về ăn Tết chúng mày ơi!'))]}}
+ 'mới: lời bà':[2.5,mot(e=>phatXa({ac:e.ac,ra:e.ra},'Bà hàng xóm','Tối nay nhà bà gói bánh chưng, rỗi thì sang trông nồi với bà.'))],'mới: lời bác':[2.5,mot(e=>phatXa({ac:e.ac,ra:e.ra},'Bác bảo vệ','Cây phượng trong sân vẫn còn đấy. Hè nào cũng đỏ rực.'))],'mới: lời trẻ':[2,mot(e=>phatXa({ac:e.ac,ra:e.ra},'Bọn trẻ','A, có người về ăn Tết chúng mày ơi!'))]}}
