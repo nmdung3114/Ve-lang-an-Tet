@@ -1,0 +1,11 @@
+// Ví xu chơi hội: mỗi người một tài khoản, lưu ngay trên máy. Xu không đổi ra tiền thật
+import{cuon}from'./cuon.js'
+const KEY='lang-gao-vi',$=i=>document.getElementById(i);let K=null
+const doc=()=>{if(K)return K;try{const a=JSON.parse(localStorage.getItem(KEY));if(a&&Array.isArray(a.ds)&&a.ds.length)K={ds:a.ds.filter(p=>p&&typeof p.ten==='string'&&Number.isFinite(p.tien)).slice(0,12),nay:a.nay|0}}catch(e){}if(!K||!K.ds.length)K={ds:[{ten:'Bạn',tien:100,van:0}],nay:0};if(!K.ds[K.nay])K.nay=0;return K},ghi=()=>{try{localStorage.setItem(KEY,JSON.stringify(K))}catch(e){}}
+export const nay=()=>doc().ds[K.nay],keuXu=n=>{try{dispatchEvent(new CustomEvent('xu',{detail:n}))}catch(e){}},cong=n=>{nay().tien+=n;ghi();keuXu(n)},van=n=>{const a=nay();a.tien=Math.max(0,a.tien+n);a.van=(a.van||0)+1;ghi();if(n)keuXu(n)}
+// bảng chọn người chơi
+let o=null
+export const dongBang=()=>{if(!o||!o.classList.contains('co'))return false;o.classList.remove('co');return true}
+export const bang=(xong,truoc)=>{doc();if(!o){o=document.createElement('div');o.id='tkp';o.innerHTML='<div><header><h2>Ai đang chơi?</h2><button class=dg>Đóng</button></header><div class=ds></div><form><input maxlength=14 aria-label="Tên người chơi mới" placeholder="Tên người mới" autocomplete=off><button>Thêm</button></form></div>';document.body.append(o);cuon(o.querySelector('.ds'));o.querySelector('.dg').onclick=dongBang;const i=o.querySelector('input');for(const e of['keydown','keyup'])i.addEventListener(e,v=>v.stopPropagation())}
+ const ve=()=>{const d=o.querySelector('.ds');d.textContent='';K.ds.forEach((p,i)=>{const b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('span');t.textContent=p.ten;s.textContent=p.tien+' xu, '+(p.van||0)+' ván';b.append(t,s);b.classList.toggle('co',i===K.nay);b.onclick=()=>{truoc&&truoc();K.nay=i;ghi();dongBang();xong&&xong()};d.append(b)})}
+ o.querySelector('form').onsubmit=e=>{e.preventDefault();const i=o.querySelector('input'),t=i.value.trim();if(!t)return;const c=K.ds.findIndex(p=>p.ten.toLowerCase()===t.toLowerCase());if(c<0&&K.ds.length>=12)return;truoc&&truoc();if(c>=0)K.nay=c;else{K.ds.push({ten:t,tien:100,van:0});K.nay=K.ds.length-1}i.value='';i.blur();ghi();dongBang();xong&&xong()};ve();o.classList.add('co')}

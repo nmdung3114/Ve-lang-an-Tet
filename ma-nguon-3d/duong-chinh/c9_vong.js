@@ -1,0 +1,13 @@
+// Ném vòng cổ chai: chạm lần một chốt bên trái phải, lần hai chốt xa gần. Rơi gần cổ chai là vào
+import*as D from'./main.js'
+import{kep,em}from'./c3_chung.js'
+import{chai,vongTre}from'./c9_nha.js'
+const{T,PI,V}=D
+export const CHAI=[[-.42,.05],[0,.05],[.42,.05],[-.21,-.33],[.21,-.33],[0,-.7]]
+export const taoVong=x=>{const{k,K,kt}=x,B=new T.Group();B.visible=false;x.G.add(B);CHAI.forEach(([a,c],i)=>{const m=chai(['#3f7a4f','#7a4a22','#3f7a4f','#7a4a22','#3f7a4f','#2f5f8a'][i]);m.position.set(a,0,c);B.add(m)});const V5=[0,1,2,3,4].map(()=>{const m=vongTre();B.add(m);return m}),bg=new T.Mesh(new T.RingGeometry(.07,.1,28).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffd25a',transparent:true,opacity:.85,depthTest:false}));bg.renderOrder=7;B.add(bg);const vach=new T.Mesh(new T.PlaneGeometry(.012,1.5).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffd25a',transparent:true,opacity:.4,depthWrite:false}));vach.position.set(0,.01,-.3);B.add(vach);let ds=[],pha=0,X=0,Z=0,t0=0
+const datVong=()=>{const n=CHAI.map(()=>0);V5.forEach((m,i)=>{const r=ds[i];m.rotation.set(0,i,0);if(!r){m.visible=false;return}m.visible=true;if(r.c>=0)m.position.set(CHAI[r.c][0],.012+.016*n[r.c]++,CHAI[r.c][1]);else m.position.set(r.x,.009,r.z)})}
+return{B,hien(q,d){ds=d?[...d]:[];pha=0;B.position.copy(q);B.visible=true;datVong();bg.visible=vach.visible=false},an(){B.visible=false},
+ *choi(){while(ds.length<5){const i=ds.length,con=5-i;let q=0;pha=1;t0=k.gioU.value;k.noi(i?'Còn '+con+' vòng.':'Canh vệt vàng cho thẳng chai rồi chạm nút.',i?4:9);k.viec('Nhắm',()=>{q=1});yield()=>q;q=0;pha=2;t0=k.gioU.value;kt.keng(900,.03,.08);k.viec('Tung',()=>{q=1});yield()=>q;k.viec('');k.noi('');x.moc([...ds]);pha=0
+  let c=-1,g=.105;CHAI.forEach(([a,b],j)=>{const l=Math.hypot(a-X,b-Z);if(l<g){g=l;c=j}});const m=V5[i],A=x.TC(.12,-.2,-.6).sub(B.position),E=c>=0?V(CHAI[c][0],.37,CHAI[c][1]):V(X,.009,Z);m.visible=true;kt.xi(1400,1,.4,.05,0,600);yield*K.di(.75,u=>{m.position.lerpVectors(A,E,u);m.position.y+=1.5*u*(1-u);m.rotation.set(.5*(1-u)*Math.sin(u*9),u*9,.35*(1-u))})
+  if(c>=0){const n=ds.filter(r=>r.c===c).length;kt.keng(1900,.05,.3);yield*K.di(.28,u=>{m.position.y=.37+(.012+.016*n-.37)*u*u});kt.keng(1300,.06,.35);ds.push({c});x.reo(true)}else{kt.keng(240,.07,.1,0,'triangle');const a=.03*(Math.random()-.5);yield*K.di(.35,u=>{m.position.y=.009+.07*Math.sin(u*PI);m.position.x=X+a*u*3});ds.push({c:-1,x:m.position.x,z:m.position.z});x.reo(false)}yield 1.0}return ds.filter(r=>r.c>=0).length},
+ buoc(dt,t){if(!B.visible)return;const u=t-t0;if(pha===1){X=.58*Math.sin(u*1.55);Z=.05}else if(pha===2)Z=-.32+.5*Math.cos(u*1.7);bg.visible=pha===2;vach.visible=pha>0;vach.position.x=X;bg.position.set(X,.012,Z)}}}
