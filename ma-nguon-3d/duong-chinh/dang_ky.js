@@ -3,6 +3,7 @@ export const NEN=[]        // mặt đi được không nằm ở y=0 (cầu, s�
 export const NUOC=[]       // vùng nước không lội được, trừ chỗ có NEN: {hinh:[[x,z],...]}
 export const CHAN=[]       // vật chặn khai thêm: {x,z,r} hoặc {hinh:[[x,z],...]}; tường nhà, cây trong B được khung tự dò
 export const KHONG_CHAN=[] // vùng luôn đi qua được dù có hình khối (cổng, mái hiên): {x0,z0,x1,z1}
+export const DI_XA=[]      // vùng dựng sâu, đi xa đường hơn mức thường: {x0,z0,x1,z1}
 export const VIEC=[]       // nút việc khi đi dạo: {gan(s,d,p)->bool, chu:'...' hoặc ()=>'...', lam(k)}
 export const VONG=[]       // mục trong vòng tùy chọn: {ma,ten,nhom:'cam'|'lam'|'khac',hinh(c,w){vẽ canvas 2D},co?:()=>bool,lam(ctx)}
 export const MOI_KHUNG=[]  // hàm gọi mỗi khung: (dt,ctx)

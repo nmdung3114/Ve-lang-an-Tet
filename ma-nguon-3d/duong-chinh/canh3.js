@@ -1,16 +1,23 @@
 // Tuyến 4: phố Chợ Gạo kéo dài từ sau ngã tư chợ ra quán Phố Mới, khu dân cư mới, Cầu Gạo, ruộng và nghĩa trang bên kia kênh.
 // Nhà lặp bằng InstancedMesh theo ô 90 m, một vật liệu một tấm ảnh chung; ở xa tự bị cắt theo tầm nhìn.
 import*as D from'./main.js'
+import'./duong_moi.js'
+import'./truong_c3.js'
+import'./truong_c1.js'
+import'./c2_trong.js'
+import'./da_cau.js'
 const{T,PI,V,at,pt,L,K,box,limb,tube,add,ins,TM,long,nheo,coDo,coTo,hat,hot,dai,tex,sc,M,DAYDIEN,DENDUONG,SHOP,LEN4}=D
-import{mauNhaPho,MAU_PHO}from'./nha_pho.js'
+import{trongO}from'./do_thi_so.js' // chỗ của khu đô thị: dãy nhà, cây cũ không đặt vào
 export const A4=3000
 // dãy ngẫu nhiên riêng để không làm lệch cảnh cũ
 let sd=71;const R=()=>(sd=sd*16807%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*R(),pick=a=>a[R()*a.length|0]
 // toạ độ trên ảnh vệ tinh Phố Mới (95 điểm ảnh = 100 m) -> thế giới
 const W=(x,y)=>[131+(x-250)/.95,-265.6+(y-215)/.95]
 const ganS=(x,z)=>{let b=A4,m=1e9;for(let s=A4;s<=A4+LEN4;s+=.5){const p=at(s)[0],d=(p.x-x)**2+(p.z-z)**2;if(d<m){m=d;b=s}}return b}
-export const SQ=ganS(...W(648,405)),SC=ganS(...W(835,440)),SN=SQ+9,SM=SC+232 // quán, giữa Cầu Gạo, ngõ vào khu mới, cổng nghĩa trang
-export const DQ=6.2,CUOI=A4+LEN4-36
+export const SQ=ganS(637.4,-15.3),SC=ganS(858.7,34),SN=SQ+9,SM=SC+286 // quán, giữa Cầu Gạo, ngõ vào khu mới, cổng nghĩa trang
+export const DQ=6.2,CUOI=A4+LEN4-3
+// tuyến 4 dừng ở cổng nghĩa trang; s lớn hơn thì vẽ tiếp trên đoạn 7000+ (xem main.js)
+const HET=A4+LEN4,XA=HET+D.LEN8,s4=s=>s>HET?7000+s-HET:s,dai4=(a,b,y,p,q,...r)=>{if(p<HET)dai(a,b,y,p,Math.min(q,HET),...r);if(q>HET)dai(a,b,y,7000+Math.max(0,p-HET),7000+Math.min(D.LEN8,q-HET),...r)}
 export const laDem=()=>M.den.emissiveIntensity>1
 // khung đặt vật ở lề: +x quay ra lòng đường, +z dọc đường (bên phải: theo chiều s tăng); gốc cách tâm đường d
 export const khung=(s,d)=>{const[p,t]=at(s),k=d<0?1:-1;return new T.Matrix4().makeBasis(V(-t.z*k,0,t.x*k),V(0,1,0),V(-t.x*k,0,-t.z*k)).setPosition(p.x-t.z*d,0,p.z+t.x*d)}
@@ -63,38 +70,26 @@ const mauNha=(w,d,tg,c,s,o={})=>{const g=new Gom(),h=3.3,H=o.cao||tg*h,W2=w/2-.0
 const mauMo=k=>{const g=new Gom();g.hop(-1.05,1.05,0,.22,-.62,.62,CU,'#b9b4a8');g.hop(-.92,.75,.22,.52,-.46,.46,k?CU:TRANG,'#fff',TN);k?g.hop(-.8,.6,.52,.68,-.32,.32,TRANG,'#fff',TN):0;g.hop(-1,-.86,.22,1.15,-.38,.38,TRANG,'#d8d4c8');g.hop(-1.03,-.83,1.15,1.24,-.45,.45,TRANG,k?'#a04a38':'#8d9599');g.hop(.82,.98,.22,.4,-.09,.09,TRANG,'#c9b48a');return g.xong()}
 const MAU=[
  [6.4,mauNha(6.4,11,2,2,2,{hien:'#3f6fa8',bien:1,bon:1}),1],[6,mauNha(6,12,3,3,[0,2],{bien:1})],[6.8,mauNha(6.8,9,1,4,0,{cu:1,mai:1})],[6.2,mauNha(6.2,11,2,0,0,{hien:'#a8443a',lan:'#e9c9a8'}),1],[6,mauNha(6,12,3,7,[1,1],{bon:1})],[6.6,mauNha(6.6,10,1,6,0,{cu:1,hien:'#3c7a64',bien:1,cao:3.6}),1],[6.2,mauNha(6.2,10,2,5,1,{hien:'#5a6a78',bien:1,mai:1}),1],[5.6,mauNha(5.6,14,3,1,[2,3],{lan:'#3a4048'})],[1,mauMo(0)],[1,mauMo(1)]]
-// nhà mặt phố nhiều chi tiết: mỗi kiểu cũ có hai mẫu mới cùng bề ngang; hàng nhà phía sau vẫn dùng mẫu gọn
-const BIEN_THE={};for(const k in MAU_PHO)BIEN_THE[k]=MAU_PHO[k].map(q=>{const c=MAU[k],i=MAU.length;MAU.push([c[0],mauNhaPho(Gom,c[0],q.tg>2?12:10.5,q),q.hien?1:0]);return i})
-let dem_=0
 const DAT=new Map(),mau=l=>l.map(c=>new T.Color(c)),MN=mau(['#efe7d2','#f1eee6','#efd99a','#e6b9a6','#a9bccb','#a8cdbf','#e7c79a','#dfe3e3','#cfe0c0']),MMO=mau(['#d8d4c8','#c4ccd0','#d9c8b0','#b9c4b4','#e0dcd2'])
-let hi=0;const COB=[0,1,5,6,...[0,1,5,6].flatMap(k=>BIEN_THE[k])]
-const datNha=(m,mt,c)=>{const e=mt.elements,k=m+'|'+Math.floor(e[12]/90)+'|'+Math.floor(e[14]/90);DAT.has(k)||DAT.set(k,[]);const b=COB.includes(m)?hi++%HIEU.length:0;DAT.get(k).push([mt,c||pick(MN),(b%4)*.25,-(b>>2)*102/1024])}
-const nhaPho=(s,m0,S,lui=6.1)=>{const m=BIEN_THE[m0][(dem_++*5+(dem_>>2))%2],mt=khung(s,S*lui),h=MAU[m][2];datNha(m,mt);if(R()<.75)K(mt,Math.floor(s/60),()=>{const z=MAU[m][0]*.3;for(const q of R()<.5?[-z,z]:[z])long(V(h?1.5:.75,2.5,q),.9);if(R()<.45)coTo(.2,2.5,-MAU[m][0]/2+.2,1)});if(COB.includes(m)&&R()<.4)SHOP.push(V(1.5,2.2,0).applyMatrix4(mt))}
-const day=(a,b,S,ds,bt=1)=>{for(let s=a;;){const m=pick(ds),w=MAU[m][0];if(s+w>b)break;if(R()<bt)nhaPho(s+w/2,m,S);s+=w+.02}}
+let hi=0;const COB=[0,1,5,6]
+const datNha=(m,mt,c)=>{const e=mt.elements;if(trongO(e[12],e[14]))return;const k=m+'|'+Math.floor(e[12]/90)+'|'+Math.floor(e[14]/90);DAT.has(k)||DAT.set(k,[]);const b=COB.includes(m)?hi++%HIEU.length:0;DAT.get(k).push([mt,c||pick(MN),(b%4)*.25,-(b>>2)*102/1024])}
 const E=SC-19 // mép kênh phía làng
 // ===== mặt đường, vỉa hè =====
-dai(-3.7,3.7,.018,A4-.5,A4+LEN4,'nhua','#f2f2f2');for(let s=A4+3;s<A4+LEN4;s+=6)L(s,()=>box('tron',.13,.012,2.4,0,.026,0,'#d9b44a'))
-dai(-5.9,-3.7,.06,A4-.5,E,'via','#e9e4d8');dai(3.7,6.1,.06,A4-.5,SN-3.4,'via','#e9e4d8');dai(3.7,5.9,.06,SN+3.4,E,'via','#e9e4d8')
+dai4(-3.7,3.7,.018,A4-.5,XA,'nhua','#f2f2f2');for(let s=A4+3;s<XA;s+=6)L(s4(s),()=>box('tron',.13,.012,2.4,0,.026,0,'#d9b44a'))
+dai(-5.9,-3.7,.06,A4-.5,E,'via','#e9e4d8');/* vỉa hè nam, hở hai miệng phố vào khu đô thị */{const a=ganS(550,-58.7),b=ganS(692.6,-14.4);for(const[p,q]of[[A4-.5,a-6],[a+6,b-13],[b+13,E]])dai(3.7,6.1,.06,p,q,'via','#e9e4d8')}
 // ngõ vào khu mới, đường nội khu
-const ngo=(d0,d1,s,w=3.1,k='nhua',c='#ececec')=>{for(let d=d0;d<d1;d+=30){const e=Math.min(d1,d+30),a=pt(s-w,d,.012),b=pt(s+w,d,.012),q=pt(s+w,e,.012),f=pt(s-w,e,.012),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([a,b,q,a,q,f].flatMap(p=>[p.x,p.y,p.z]),3));K(new T.Matrix4(),Math.floor(s/60),()=>add(k,g,c))}};ngo(3.6,190,SN);ngo(30,150,SN+62)
-dai(33,38.5,.01,SQ-34,SC-34,'nhua','#e8e8e8');dai(84,89,.01,SQ-34,SC-34,'nhua','#e8e8e8')
-// ===== hai dãy nhà =====
-const HANG=[0,1,3,5,6,6,0,4,2,7]
-day(A4+1,SQ-120,-1,HANG);day(A4+1,SQ-10,1,HANG);day(SQ-120,E-14,-1,[0,1,3,4,5,6,7,2],.93);day(SN+3.8,E-16,1,[1,4,7,0,3],.66)
-// hàng nhà sau
-for(let s=A4+30;s<SQ-20;s+=9){if(R()<.85)datNha(pick([2,3,4,6]),khung(s,-(27+rr(-2,3))));if(R()<.85)datNha(pick([2,3,2,6]),khung(s,27+rr(-2,3)));if(R()<.7)datNha(pick([2,3,2]),khung(s+3,42+rr(-3,3)))}
-for(const[d,q]of[[42,1],[62,-1],[93,1],[112,-1]])for(let s=SQ-30;s<SC-40;s+=6.3)if(Math.abs(s-SN)>7&&Math.abs(s-SN-62)>7&&R()<.5){const m=khung(s,d);if(q<0)m.multiply(new T.Matrix4().makeRotationY(PI));datNha(pick([4,7,1,3]),m)}
+const ngo=(d0,d1,s,w=3.1,k='nhua',c='#ececec')=>{for(let d=d0;d<d1;d+=30){const e=Math.min(d1,d+30),a=pt(s-w,d,.012),b=pt(s+w,d,.012),q=pt(s+w,e,.012),f=pt(s-w,e,.012),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([a,b,q,a,q,f].flatMap(p=>[p.x,p.y,p.z]),3));K(new T.Matrix4(),Math.floor(s/60),()=>add(k,g,c))}};
+// hai dãy nhà mặt đường ở pho_moi_so.js, nhà trong khu mới ở do_thi_so.js
 // bãi cỏ các lô còn trống, mương xanh sau dãy bắc
 dai(20,33,-.012,SN+4,E,'co','#b9d088');dai(38.5,84,-.014,SQ-34,E-10,'co','#aac67c');dai(-46,-40,.0,A4+20,E-8,'co','#a9c47a');dai(-64,-46,-.006,A4+20,E-8,'nuoc','#4d6a52');dai(-72,-64,.0,A4+20,E-8,'co','#a9c47a');dai(-190,-72,-.012,A4+60,E-8,'lua','#ffffff')
 // kênh và hồ cho bản đồ
 window.NUOC_MOI=()=>[...(window.AO_THEM||[]),[...TAY.slice(1,4),...DONG.slice(1,4).reverse()].map(p=>({x:p[0],z:p[1]}))]
 // ===== cây =====
-const cay=(k,s,d,z=1)=>ins('cay_'+k,TM(pt(s,d),rr(0,7),[z,z*rr(.92,1.1),z]))
+const cay=(k,s,d,z=1)=>trongO(pt(s,d).x,pt(s,d).z)||ins('cay_'+k,TM(pt(s,d),rr(0,7),[z,z*rr(.92,1.1),z]))
 for(const[s,d]of[[SN+4.6,4.9],[SN+26,4.9],[SN+48,4.9],[SN+72,4.9],[SQ-34,-4.9],[SQ-78,4.9],[SQ-14,-4.9],[SQ+22,-4.9],[SQ+58,-4.9],[E-14,5],[E-13,-5]])cay(pick(['nho','bang','nho']),s,d,rr(.62,.82))
 for(const[a,b]of[[9,9],[8,14],[9,-9.5],[8,-15]])cay('xoai',E-a,b,1.05);for(let i=0;i<18;i++)cay(pick(['xoai','nho','bang']),rr(SN+8,E-6),rr(22,31),rr(.7,1));for(let s=A4+26;s<E-10;s+=17)cay(pick(['lon','xoai','nho']),s+rr(-3,3),-rr(40.5,45),rr(.7,1))
-for(let q=26;q<150;q+=19)for(const k of[-4.6,4.6])cay('nho',SN+k,q,.75)
 // ===== nền đất phía đông, kênh lớn, hồ hạt đậu =====
-const c4=[[975,0],[880,330],[835,440],[770,610],[690,830]].map(p=>W(...p)),ben=q=>c4.map((p,i)=>{const a=c4[Math.max(0,i-1)],b=c4[Math.min(4,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[p[0]+(b[1]-a[1])/l*q,p[1]-(b[0]-a[0])/l*q]}),TAY=ben(-13.5),DONG=ben(13.5)
+const c4=[[946,-245],[903,-92],[858.7,34],[768,247],[716,382]],ben=q=>c4.map((p,i)=>{const a=c4[Math.max(0,i-1)],b=c4[Math.min(4,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[p[0]+(b[1]-a[1])/l*q,p[1]-(b[0]-a[0])/l*q]}),TAY=ben(-13.5),DONG=ben(13.5);export{TAY,DONG}
 {const hinh=P=>new T.Shape(P.map(p=>new T.Vector2(p[0],-p[1]))),g=new T.ShapeGeometry([hinh([[430,-491],...TAY,[430,382]]),hinh([DONG[0],[1500,-491],[1500,382],DONG[4],DONG[3],DONG[2],DONG[1]])]),P=g.attributes.position,u=g.attributes.uv;for(let i=0;i<P.count;i++)u.setXY(i,P.getX(i)/5,P.getY(i)/5);const m=new T.Mesh(g,new T.MeshStandardMaterial({map:M.dat.map,roughness:1}));m.rotation.x=-PI/2;m.position.y=-.03;m.receiveShadow=true;sc.add(m)
  for(const[P,q]of[[TAY,1],[DONG,-1]])for(let i=0;i<4;i++){const a=P[i],b=P[i+1],n=8,l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(b[1]-a[1])/l*q*1.6,nz=-(b[0]-a[0])/l*q*1.6;for(let j=0;j<n;j++){const k=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],e=k(j/n),f=k((j+1)/n),h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute([e[0],0,e[1],f[0],0,f[1],f[0]+nx,-2,f[1]+nz,e[0],0,e[1],f[0]+nx,-2,f[1]+nz,e[0]+nx,-2,e[1]+nz],3));K(new T.Matrix4(),'k'+i+(q>0?'t':'d')+(j>>2),()=>add('cu',h,'#a39d8e'))}}}
 // nước kênh: soi vệt đèn trên cầu và trong phố
@@ -106,9 +101,6 @@ c=mix(c,sm,smoothstep(30.,170.,distance(w,cameraPosition)));gl_FragColor=vec4(c,
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`});{const g=new T.BufferGeometry(),P=[];for(let i=0;i<4;i++){const a=TAY[i],b=TAY[i+1],c=DONG[i],d=DONG[i+1];for(const p of[a,b,d,a,d,c])P.push(p[0],-1.55,p[1])}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.computeVertexNormals();g.computeBoundingSphere();const m=new T.Mesh(g,mNuoc);m.onBeforeRender=()=>{uDem.value=laDem()?1:0;uN.gio.value=performance.now()/1000%1000;sc.fog&&uN.sm.value.copy(sc.fog.color)};sc.add(m)}
-// hồ nhỏ hình hạt đậu trong khu mới
-export const HO=W(608,536)
-{const c=HO,P=[[-7,-27],[6,-28],[14,-17],[13,-3],[17,10],[13,25],[1,29],[-11,23],[-13,8],[-7,-5],[-13,-17]].map(p=>V(c[0]+p[0],0,c[1]+p[1])),cv=new T.CatmullRomCurve3(P,true),l=cv.getPoints(46),s=new T.ShapeGeometry(new T.Shape(l.map(p=>new T.Vector2(p.x,-p.z)))).rotateX(-PI/2).translate(0,.02,0);K(new T.Matrix4(),'ho',()=>{add('nuoc',s,'#3f6a4c');add('cu',new T.TubeGeometry(cv,60,.32,5,true),'#cfc8b8')});for(let i=0;i<11;i++)ins('cay_nho',TM(P[i].clone().sub(V(c[0],0,c[1])).multiplyScalar(1.28).add(V(c[0],0,c[1])),i,.85));DENDUONG.push(V(c[0]+14,5,c[1]-18))}
 // ===== CẦU GẠO: mặt bê tông, lan can, trụ, cột đèn =====
 {L(SC,()=>{box('via',10.4,.5,36,0,-.26,0,'#bdb6a6');for(const z of[-6.5,6.5]){box('cu',9.4,.5,1.1,0,-.7,z,'#a59f90');for(const x of[-3.6,0,3.6])limb('cu',V(x,-2.6,z),V(x,-.6,z),.36,.36,'#9a9484',9)}})
  for(const S of[-1,1])L(SC,()=>{const x=S*5;box('via',1.1,.2,36,S*4.4,.09,0,'#d8d2c4');for(const y of[.62,1.02])limb('kim',V(x,y,-17.6),V(x,y,17.6),.045,.045,'#e8eef0',7);for(let i=0;i<=12;i++){const z=-17.6+i*35.2/12;box('tuong',.2,1.15,.2,x,.6,z,i%2?'#e8eef0':'#3f7fae')}for(const z of[-17.8,17.8]){box('da',.5,1.7,.5,x,.85,z,'#c9c2b2');box('da',.62,.12,.62,x,1.74,z,'#a8302a')}
@@ -120,22 +112,15 @@ export const bang=(t,nen,chu)=>{const m=tex(512,128,(c,w,h)=>{c.fillStyle=nen;c.
 for(const[a,b,t]of[[2,3,.13],[2,3,.24],[2,3,.35],[2,3,.47],[2,1,.2],[2,1,.38]]){const x=TAY[a][0]+(TAY[b][0]-TAY[a][0])*t-1.2,z=TAY[a][1]+(TAY[b][1]-TAY[a][1])*t;K(new T.Matrix4(),'bk'+b,()=>{limb('kim',V(x,0,z),V(x,3.6,z),.05,.04,'#5a646c',6);add('den',new T.SphereGeometry(.17,9,7).translate(x,3.72,z),hot('#ffdca0',2.4))});DENCAU.unshift(V(x,3.7,z))}
 for(let i=0;i<8;i++)uN.den.value[i].copy(DENCAU[i])
 // ===== ruộng bên kia kênh =====
-const F=SC+19;for(const S of[-1,1])S<0?(dai(-5.6,-3.7,0,F,A4+LEN4,'co','#b9d088'),dai(-150,-6.4,-.012,F+4,A4+LEN4,'lua','#fff')):(dai(3.7,5.6,0,F,A4+LEN4,'co','#b9d088'),dai(6.4,150,-.012,F+4,SM-46,'lua','#fff'),dai(6.4,14,-.012,SM-46,A4+LEN4,'lua','#fff'),dai(14,112,-.006,SM-46,SM+46,'co','#a3b87c'),dai(112,150,-.012,SM-46,SM+46,'lua','#fff'),dai(14,150,-.012,SM+46,A4+LEN4,'lua','#fff'))
-datNha(5,khung(F+9,-9));datNha(3,khung(F+17,-9));for(let s=F+8;s<A4+LEN4;s+=17)for(const S of[-1,1])if((S>0||s>F+26)&&!(S>0&&Math.abs(s-SM)<9))cay(pick(['nho','bang','nho']),s,S*6.1,.9)
-for(let i=0;i<170;i++)ins('ma',TM(pt(rr(F+3,SM+60),(R()<.5?-1:1)*rr(5,6.2)),R()*6,rr(.9,1.9)))
-for(let i=0;i<30;i++)cay(pick(['lon','xoai']),rr(F,A4+LEN4),(R()<.5?-1:1)*rr(118,145),rr(.9,1.2))
-// ===== NGHĨA TRANG THÔN QUẢ LINH: cổng nhỏ, hàng mộ thấp giữa ruộng, nhìn từ đường; bia để trống =====
-{const m=khung(SM,14),kh=Math.floor(SM/60);K(m,kh,()=>{for(const z of[-2.3,2.3]){box('cu',.6,3,.6,0,1.5,z,'#c9c2ae');box('cu',.8,.16,.8,0,3.05,z,'#a04a38')}box('cu',.4,.6,5.2,0,3.25,0,'#c9c2ae');box('ngoi',1.2,.16,6,0,3.66,0,'#94523f');for(const S of[-1,1])box('cu',.24,.9,42,0,.45,S*23.4,'#b5ae9c')
-  for(const S of[-1,1])box('cu',96,.8,.24,-48,.4,S*44.4,'#b5ae9c')})
- const o=new T.Mesh(new T.PlaneGeometry(4.2,.52),bang('NGHĨA TRANG QUẢ LINH','#e9e2cc','#7a2a20'));o.applyMatrix4(m.clone().multiply(new T.Matrix4().makeRotationY(PI/2).setPosition(.22,3.25,0)));sc.add(o)
- ngo(3.6,104,SM,1.6,'via','#d8d2c2')
- for(let d=24;d<106;d+=4.6)for(let z=-41;z<42;z+=3.1){if(Math.abs(z)<3.4||R()<.2)continue;const q=khung(SM+z+rr(-.2,.2),d);q.multiply(new T.Matrix4().makeRotationY(rr(-.05,.05)));datNha(R()<.6?8:9,q,pick(MMO))}
- for(const[d,z]of[[20,-8],[20,8],[46,-22],[52,25],[80,-30],[84,18],[104,-6],[70,3.2],[40,40],[98,38],[60,-40]])cay(pick(['nho','lon','phuong']),SM+z,d,rr(.8,1.05))}
+const F=SC+19;for(const S of[-1,1])S<0?(dai4(-5.6,-3.7,0,F,XA,'co','#b9d088'),dai4(-150,-6.4,-.012,F+4,XA,'lua','#fff')):(dai4(3.7,5.6,0,F,XA,'co','#b9d088'),dai4(6.4,150,-.012,F+4,SM-76,'lua','#fff'),dai4(6.4,46,-.012,SM-76,SM-3,'dat','#b08a62'),dai4(6.4,46,-.012,SM+3,SM+96,'co','#8fb866'),dai4(46,150,-.008,SM-76,SM+96,'co','#a3b87c'),dai4(6.4,150,-.012,SM+96,XA,'lua','#fff'))
+for(let s=F+8;s<XA;s+=17)for(const S of[-1,1])if(s>F+(S>0?18:30)&&!(S>0&&Math.abs(s-SM)<9))cay(pick(['nho','bang','nho']),s4(s),S*6.1,.9)
+for(let i=0;i<170;i++)ins('ma',TM(pt(s4(rr(F+3,SM+60)),(R()<.5?-1:1)*rr(5,6.2)),R()*6,rr(.9,1.9)))
+for(let i=0;i<30;i++)cay(pick(['lon','xoai']),s4(rr(F,XA)),(R()<.5?-1:1)*rr(118,145),rr(.9,1.2))
+// nghĩa trang Quả Linh dựng ở qua_linh.js
 // ===== điện, đèn đường, cờ, xe dựng, đào quất =====
 {const X=[];for(let s=A4+22;s<E;s+=34)X.push(s);X.forEach(s=>L(s,()=>{limb('cu',V(-5.4,0,0),V(-5.4,8.4,0),.17,.12,'#a9a59b',8);box('kim',.09,.1,1.3,-5.4,7.9,0,'#77736a');box('kim',1.5,.1,.09,-5.4,7.5,0,'#77736a')}));for(let i=0;i<X.length-1;i++)for(let k=0;k<6;k++){const y=k<4?7.95:rr(5.8,7.2),q=k<4?-.55+k*.37:0,P=[];for(let j=0;j<=10;j++){const t=j/10,p=pt(X[i]+(X[i+1]-X[i])*t,-5.4+q);p.y=y-4*t*(1-t)*(k<4?.35:.6);P.push(p)}DAYDIEN.push([Math.floor(X[i]/60),P])}
- for(let s=A4+12,i=0;s<SM+30;s+=s>F+20?62:30,i++){if(Math.abs(s-SC)<24)continue;const d=(i%2?1:-1)*5.3;if(d>0&&(Math.abs(s-SQ)<11||Math.abs(s-SN)<5))continue;L(s,()=>{const S=Math.sign(d);limb('kim',V(d,0,0),V(d,6,0),.07,.05,'#8b9ba5',7);tube('kim',[V(d,6,0),V(d-S*.4,6.95,0),V(d-S*1.3,6.9,0)],.035,'#8b9ba5',8,4);box('den',.4,.04,.16,d-S*1.4,6.82,0,hot('#fff2d8',2));DENDUONG.push(V(d-S*1.4,6.6,0).applyMatrix4(L.cur))})}
- let k=0;for(let s=A4+4;s<E-6;s+=s<A4+110?8:13)if(Math.abs(s-SN)>4&&Math.abs(s-SQ)>5)L(s,()=>{const a=V(-5.7,6,rr(-.8,.8)),b=V(5.7,6,rr(-.8,.8));k++%3?coDo(a,b,.65,13,.42):nheo(a,b,.7,20)})
- for(let s=A4+6;s<E-10;s+=7.3)for(const S of[-1,1]){if(S>0&&Math.abs(s-SQ)<14)continue;const q=R(),m=khung(s,S*4.8);if(q<.45)for(let i=0;i<pick([1,2,2,3]);i++)xeDung(m,0,i*.8);else if(q<.6)K(m,Math.floor(s/60),()=>(q<.52?D.quat:D.dao)(0,0,rr(.9,1.2)))}}
+ for(let s=A4+12,i=0;s<SM+30;s+=s>F+20?62:30,i++){if(Math.abs(s-SC)<24)continue;const d=(i%2?1:-1)*5.3;if(d>0&&(trongO(pt(s4(s),d).x,pt(s4(s),d).z)||Math.abs(s-SQ)<11||Math.abs(s-SN)<5))continue;L(s4(s),()=>{const S=Math.sign(d);limb('kim',V(d,0,0),V(d,6,0),.07,.05,'#8b9ba5',7);tube('kim',[V(d,6,0),V(d-S*.4,6.95,0),V(d-S*1.3,6.9,0)],.035,'#8b9ba5',8,4);box('den',.4,.04,.16,d-S*1.4,6.82,0,hot('#fff2d8',2));DENDUONG.push(V(d-S*1.4,6.6,0).applyMatrix4(L.cur))})}
+ let k=0;for(let s=A4+4;s<E-6;s+=s<A4+110?8:13)if(Math.abs(s-SN)>4&&Math.abs(s-SQ)>5)L(s,()=>{const a=V(-5.7,6,rr(-.8,.8)),b=V(5.7,6,rr(-.8,.8));k++%3?coDo(a,b,.65,13,.42):nheo(a,b,.7,20)})}
 function xeDung(m,x,z,c=['#b3242a','#23262b','#2c4a86','#d8d8d4','#6a6a68']){ins('xedung',Object.assign(TM(V(x,.05,z),PI/2+rr(-.16,.16)).premultiply(m),{mau:new T.Color(pick(c))}))}
 // xe khách đỗ trước quán
 for(const z of[-9.7,-4.7,-4,-3.3,-2.6,1.6])xeDung(khung(SQ,DQ),1.35,z,['#b3242a','#e8e4da','#2c4a86','#e3a0b4','#3a3d42'])

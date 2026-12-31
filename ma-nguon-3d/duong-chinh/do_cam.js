@@ -19,8 +19,9 @@ export const CAM={
   dien_thoai:{ten:'Điện thoại',ba:[-.08,.25,.3],mot:[-.12,-.14,.4],nam:.55,xoay:[-.55,.15,0],xoay1:[-.38,.12,.03],lech:[0,.04,.0],nhin:.38},
   tui_qua:{ten:'Túi quà Tết',ba:[-.235,-.1,.05],mot:[-.24,-.2,.5],nam:1,xoay:[0,.25,0],xoay1:[0,.5,0]},
   canh_dao:{ten:'Cành đào',ba:[-.15,.15,.24],mot:[-.23,-.24,.52],nam:.9,xoay:[-.35,.3,.12],xoay1:[.12,.2,-.02]},
+  may_anh:{ten:'Máy ảnh',ba:[-.1,.2,.31],mot:[-.13,-.15,.42],nam:.7,xoay:[-.1,.12,0],xoay1:[-.05,.16,.02],lech:[.05,.03,.02]}, // quà đủ sổ kỷ niệm (tự thêm)
   coc_nuoc:{ten:'Cốc nước chè',ba:[-.12,.2,.3],mot:[-.15,-.17,.44],nam:.62,xoay:[0,0,0],xoay1:[0,0,0]}}
-export const THU_TU=['thuoc','bat_lua','dieu_cay','den_pin','o','bong_bay','phao_bong','dien_thoai','tui_qua','canh_dao','coc_nuoc']
+export const THU_TU=['thuoc','bat_lua','dieu_cay','den_pin','o','bong_bay','phao_bong','dien_thoai','tui_qua','canh_dao','coc_nuoc','may_anh']
 
 // điếu thuốc: đầu lọc ở gốc, thân chạy theo +z, còn: phần chưa cháy 0..1
 export const dungDieuThuoc=()=>{
@@ -111,9 +112,18 @@ const HINH={
       nhanh(V(0,-.16,0),V(0,1,0),.78,.0095,0)
       for(const[p,k]of ho){const c=pha('#f0709a','#ffc2d4',k),R=.0105+.005*k;if(k<.16){g.cau(p.toArray(),.0062,'#e2487c',[.8,1.2,.8],6);continue}if(k>.93){g.luoi(1,2,(i,j)=>[p.x+(j-1)*.006*(1-i),p.y+i*.03,p.z+i*.012],'#7fa83c',{haiMat:true,huong:[0,0,1]});continue}const z=V(r()-.5,r()-.3,r()-.5).normalize(),x=V(0,1,0).cross(z).normalize(),y=z.clone().cross(x);g.trong(new T.Matrix4().makeBasis(x,y,z).setPosition(p),()=>{g.luoi(2,15,(i,j)=>{const a=j/15*2*PI,q=i===2?R*(.7+.42*Math.abs(Math.cos(a*2.5))):i*R*.4;return[q*Math.sin(a),q*Math.cos(a),i*i*.0022]},(p,i)=>i?c:'#d63a6a',{kin:true,haiMat:true,huong:[0,0,1]});g.cau([0,0,.002],.0022,'#ffe27a',[1,1,1],5)})}}));return n
   },
+  // máy ảnh phim: thân da đen viền bạc, ống kính nhìn về +z, không chữ
+  may_anh(){
+    const n=new T.Group();n.add(luoi(g=>{g.hop(.136,.05,.034,0,-.006,0,'#23211f');g.hop(.138,.02,.035,0,.029,0,'#c9ccd0');g.hop(.138,.008,.035,0,-.035,0,'#b9bcc0');g.hop(.044,.016,.034,0,.046,0,'#c9ccd0');g.hop(.03,.01,.002,0,.046,.0175,'#33424e');g.hop(.014,.009,.002,-.045,.03,.018,'#33424e')
+      for(const[x,r,h,c]of[[.05,.0095,.01,'#8f9599'],[-.05,.011,.008,'#8f9599'],[.03,.0045,.012,'#b3261e']])g.trong(new T.Matrix4().makeTranslation(x,.039,0),()=>tien(g,[[r,0],[r,h],[.0001,h]],c,14))
+      g.trong(new T.Matrix4().makeRotationX(PI/2).setPosition(0,-.004,.016),()=>tien(g,[[.029,0],[.029,.012],[.026,.013],[.026,.028],[.0275,.029],[.0275,.036],[.021,.036],[.019,.03],[.0001,.029]],(p,i)=>i<2?'#c9ccd0':i>6?'#1a2a3a':i===4||i===5?'#8f9599':'#1d1c1b',24))},bong))
+    n.add(luoi(g=>g.day([[-.069,.03,0],[-.1,-.06,-.02],[-.07,-.2,-.03],[0,-.25,-.03],[.07,-.2,-.03],[.1,-.06,-.02],[.069,.03,0]],.0042,'#7a2430',26,5)));return n
+  },
   coc_nuoc(){
     const n=new T.Group();n.add(luoi(g=>tien(g,[[.0001,-.036],[.0235,-.036],[.0285,.028],[.0001,.028]],(p,i)=>i>1?'#c9a03c':'#a8741f',18),bong));const k=new T.Mesh(new T.LatheGeometry([[0,-.044],[.026,-.044],[.0275,-.04],[.0335,.045],[.0315,.045],[.025,-.036],[0,-.036]].map(([x,y])=>new T.Vector2(x,y)),22),new T.MeshStandardMaterial({color:'#dfeeea',transparent:true,opacity:.32,roughness:.08,metalness:.1,side:2,depthWrite:false}));k.renderOrder=3;n.add(k)
     let le=0;const p=V(0,0,0);n.buoc=(dt,e)=>{le+=dt*7;while(le>1){le--;n.localToWorld(p.set((Math.random()-.5)*.03,.03,(Math.random()-.5)*.03));e.khoi.them({p,v:V(0,.09,0),r0:.012,r1:.07,doi:1.1,mau:e.mauKhoi,a:.12,noi:.05,gio:.35})}};return n
   }}
 // dựng một món theo mã
 export const dungDo=ma=>{const n=HINH[ma]();n.ma=ma;return n}
+// đồ cầm do tệp khác thêm vào (hang_bong.js): ma, cách cầm, hàm dựng
+export const themDo=(ma,cam,dung)=>{CAM[ma]=cam;HINH[ma]=dung}

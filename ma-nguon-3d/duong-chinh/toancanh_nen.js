@@ -4,12 +4,13 @@ import { DT } from './do_vat.js'
 import * as SO from './toancanh_so.js'
 
 // vùng ảnh gần và xa, đơn vị điểm ảnh vệ tinh: [x, y, cạnh]
-export const GAN = [300, -80, 1260], XA = [-1500, -1700, 4600]
+// DONG: nghĩa trang Quả Linh và đường sau nghĩa trang; HAT_: vùng tấm đèn đêm
+export const GAN = [300, -80, 1260], XA = [-1500, -1700, 4600], DONG = [1515, 266, 560], HAT_ = [282, -184, 1746]
 const toi = ([x, y, c]) => new T.Vector3((x - 750) / .9, (y - 500) / .9, c / .9)
 
 // ----- số chung cho mọi vật liệu trong toàn cảnh
 export const U = {
-  gio: { value: 0 }, dem: { value: 0 }, den: { value: 1 }, anh: { value: null }, vung: { value: toi(GAN) }, vungXa: { value: toi(XA) },
+  gio: { value: 0 }, dem: { value: 0 }, den: { value: 1 }, anh: { value: null }, vung: { value: toi(HAT_) }, vungGan: { value: toi(GAN) }, vungDong: { value: toi(DONG) }, vungXa: { value: toi(XA) },
   troiA: { value: new T.Color(.74, .82, .88) }, troiB: { value: new T.Color(.24, .44, .74) }, nangH: { value: new T.Vector3(-.6, .5, .5) }, nangM: { value: new T.Color(1, .8, .5) }
 }
 export const NHIEU = `float bam(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -35,10 +36,11 @@ vec4 w4=modelMatrix*instanceMatrix*vec4(transformed,1.);
 vec4 w4=modelMatrix*vec4(transformed,1.);
 #endif
 wT=w4.xyz;` + (kieu === 'cay' ? 'transformed.x+=sin(gio*1.3+w4.x*.21+w4.z*.17)*.05*max(0.,position.y-1.);' : ''))
-    s.fragmentShader = `uniform float gio,dem,den;uniform sampler2D anh;uniform vec3 vung;varying vec3 wT;varying float sT;\n${kieu === 'dat' ? 'uniform sampler2D datGan,datXa;uniform vec3 vungXa;\n' : ''}${NHIEU}${MAY}` + s.fragmentShader
-      .replace('#include <color_fragment>', kieu === 'dat' ? `vec2 q0=(wT.xz-vungXa.xy)/vungXa.z,q1=(wT.xz-vung.xy)/vung.z;
+    s.fragmentShader = `uniform float gio,dem,den;uniform sampler2D anh;uniform vec3 vung;varying vec3 wT;varying float sT;\n${kieu === 'dat' ? 'uniform sampler2D datGan,datXa,datDong;uniform vec3 vungXa,vungGan,vungDong;\n' : ''}${NHIEU}${MAY}` + s.fragmentShader
+      .replace('#include <color_fragment>', kieu === 'dat' ? `vec2 q0=(wT.xz-vungXa.xy)/vungXa.z,q1=(wT.xz-vungGan.xy)/vungGan.z,q2=(wT.xz-vungDong.xy)/vungDong.z;
 vec3 cx=q0.x>0.&&q0.y>0.&&q0.x<1.&&q0.y<1.?texture2D(datXa,vec2(q0.x,1.-q0.y)).rgb:vec3(.17,.2,.09);
 vec2 e=min(q1,1.-q1);float tr=smoothstep(0.,.03,min(e.x,e.y));if(tr>0.)cx=mix(cx,texture2D(datGan,vec2(q1.x,1.-q1.y)).rgb,tr);
+e=min(q2,1.-q2);tr=smoothstep(0.,.05,min(e.x,e.y));if(tr>0.)cx=mix(cx,texture2D(datDong,vec2(q2.x,1.-q2.y)).rgb,tr);
 float xaM=distance(cameraPosition,wT);cx*=1.+(nh(wT.xz*.35)*.5+nh(wT.xz*1.3)*.5-.5)*.42*smoothstep(1500.,250.,xaM);
 diffuseColor.rgb=cx;` : kieu === 'nha' ? `#include <color_fragment>
 // mái ngói, mái tôn: gợn hàng theo chiều dốc khi nhìn gần
@@ -80,8 +82,9 @@ export function* veDat(vg, n, ky, tl) {
   const XANH = ['#5d7a38', '#6d8a40', '#4f6d33', '#7b9448', '#587541', '#8a9c50', '#486433'], NAU = ['#83704e', '#8f7c58', '#776549', '#9a8660', '#6f6245', '#7d7a4c', '#8b8453']
   const luoi = (goc, ox, oy, rong, d0, d1, mau, xanh) => {
     c.save(); c.translate(ox, oy); c.rotate(goc)
-    const B = vg[2] * .95
-    for (let x = -Math.ceil(B / rong) * rong; x < B; x += rong) for (let y = -B; y < B;) {
+    // mỗi dải ruộng một hạt giống riêng theo số thứ tự: ba tấm đất chồng lên nhau vẫn khớp từng thửa
+    const B = 4600
+    for (let i = -Math.ceil(B / rong), x = i * rong; x < B; x = ++i * rong) for (let y = -B, { R, rr, ch } = taoSo(90001 + i * 131 + rong); y < B;) {
       const h = rr(d0, d1), m = R() < xanh ? ch(XANH) : ch(mau), l = R(), g = R()
       const X = ox + (x + rong / 2) * Math.cos(goc) - (y + h / 2) * Math.sin(goc), Y = oy + (x + rong / 2) * Math.sin(goc) + (y + h / 2) * Math.cos(goc)
       if (X > vg[0] - 90 && Y > vg[1] - 90 && X < vg[0] + vg[2] + 90 && Y < vg[1] + vg[2] + 90) {
@@ -98,7 +101,7 @@ export function* veDat(vg, n, ky, tl) {
     c.restore()
   }
   c.save(); luoi(.735, 455, 375, 38, 26, 74, NAU, .74); c.restore(); yield
-  c.save(); c.beginPath(); for (const p of [[930, 1700], [860, 1000], [930, 900], [1000, 690], [1010, 560], [1190, 570], [1200, 470], [1500, 520], [1720, 520], [1700, 60], [1180, 60], [1130, 300], [1500, 460], [3100, 460], [3100, 2900], [930, 2900]]) c.lineTo(...p); c.closePath(); c.clip(); luoi(.31, 1170, 665, 66, 60, 150, NAU, .24); c.restore(); yield
+  c.save(); c.beginPath(); for (const p of [[930, 1700], [860, 1000], [930, 900], [1000, 690], [1010, 560], [1190, 570], [1200, 470], [1500, 520], [1720, 520], [1700, 60], [1180, 60], [1130, 300], [1500, 460], [3100, 460], [3100, 2900], [930, 2900]]) c.lineTo(...p); c.closePath(); c.clip(); luoi(.31, 1170, 665, 66, 60, 150, NAU, .4); c.restore(); yield
   // bờ vùng lớn trồng cây
   for (const P of [[[345, 275], [250, 380], [150, 500], [60, 600]], [[455, 375], [330, 520], [240, 620]], [[620, 210], [540, 300], [455, 375]]]) net(P, 3.4, '#7e8250')
   // đất làng: vườn, sân, lối
@@ -111,11 +114,9 @@ export function* veDat(vg, n, ky, tl) {
     c.restore()
   }
   yield
-  // Cồn Chùa: cỏ úa
-  c.lineWidth = 8; c.strokeStyle = '#64703c'; da(SO.CON_CHUA, '#8b8a5c'); c.stroke()
-  da(SO.SAN_CHO, '#a39a86')
   // bờ ao, bờ kênh
   for (const P of tl.nuoc) { c.beginPath(); P.forEach(p => c.lineTo(...p)); c.closePath(); c.lineWidth = 6; c.strokeStyle = '#56662f'; c.stroke(); c.fillStyle = '#2f4433'; c.fill() }
+  c.save(); c.transform(.9, 0, 0, .9, 750, 500); SO.MOI.veNenMoi(c, ky, { R, rr, ch }); c.restore(); yield
   // ngõ và đường
   const MD = [['#6f6a42', '#a58f68'], ['#77714e', '#b7ae9a'], ['#77714e', '#8b8986'], ['#77714e', '#94908a']]
   for (const l of [0, 1]) for (const [P, w, t] of [...SO.DUONG_XA, ...SO.NGO]) net(P, l ? w : w + 3, MD[t][l])
@@ -134,12 +135,12 @@ export function* veDat(vg, n, ky, tl) {
 }
 // tấm ánh đèn: mỗi đèn một quầng, l: [x,z (m), bán kính (m), độ sáng, 'r,g,b']
 export const veAnhDen = l => {
-  const n = 1024, cv = canvas(n), c = cv.getContext('2d'), k = n / GAN[2] * .9, ox = (GAN[0] - 750) / .9, oy = (GAN[1] - 500) / .9
+  const n = 1024, cv = canvas(n), c = cv.getContext('2d'), k = n / HAT_[2] * .9, ox = (HAT_[0] - 750) / .9, oy = (HAT_[1] - 500) / .9
   c.fillStyle = '#000'; c.fillRect(0, 0, n, n); c.setTransform(k, 0, 0, k, -ox * k, -oy * k); c.globalCompositeOperation = 'lighter'
   for (const [x, z, r, s, m] of l) { const g = c.createRadialGradient(x, z, 0, x, z, r); g.addColorStop(0, `rgba(${m},${s})`); g.addColorStop(.3, `rgba(${m},${s * .42})`); g.addColorStop(1, `rgba(${m},0)`); c.fillStyle = g; c.fillRect(x - r, z - r, 2 * r, 2 * r) }
   return vanh(cv)
 }
-export const COANH = DT ? [2048, 1536] : [4096, 2048]
+export const COANH = DT ? [2048, 1536, 1024] : [4096, 2048, 2048]
 
 // ----- mặt nước: phản trời, sóng lăn tăn, vệt nắng; đêm có vệt đèn kéo dài. nong > 0 là ruộng ngập, thấy bùn
 export const vlNuoc = () => new T.ShaderMaterial({
@@ -156,7 +157,7 @@ vec3 sau=mix(mix(vec3(.045,.085,.05),vec3(.075,.1,.05),nh(p*.05)),mix(vec3(.13,.
 sau=mix(sau,vec3(.004,.009,.014),dem);
 vec3 o=mix(sau,troi,min(1.,f*(1.-nT*.45)));
 float s=pow(max(dot(r,nangH),0.),260.);o+=nangM*s*mix(2.6,.5,dem);
-if(dem>.01){vec2 e=normalize(v.xz);vec3 h=vec3(0.);for(int i=0;i<4;i++){vec2 q=(p+e*float(i)*5.5+vec2(a,b)*16.-vung.xy)/vung.z;if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.)h+=texture2D(anh,vec2(q.x,1.-q.y)).rgb*(1.-float(i)*.2);}o+=dem*den*h*.42*(.75+c);}
+if(dem>.01){vec2 e=normalize(v.xz);vec3 h=vec3(0.);vec2 ng=vec2(-e.y,e.x)*(nh(p*.6+t)-.5)*3.;for(int i=0;i<5;i++){vec2 q=(p+e*float(i)*6.+ng-vung.xy)/vung.z;if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.)h+=texture2D(anh,vec2(q.x,1.-q.y)).rgb*(1.-float(i)*.16);}o+=dem*den*h*vec3(.8,.9,1.1)*.13*(.9+c*.35);}
 gl_FragColor=vec4(o,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>

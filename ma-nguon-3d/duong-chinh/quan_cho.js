@@ -10,7 +10,7 @@ const cu={},cau=(ten,ds)=>{const n=cu[ten]=cu[ten]||{con:[],cuoi:-1};if(!n.con.l
 const vi=k=>k.gio('Ví: '+nay().tien+' xu')
 // phần chung: di máy quay tới chỗ đứng/ngồi trong quán mà vẫn quay nhìn được
 const taoMay=(k,sGoc)=>{const cho=V(0,0,0);let co=false;const giu=()=>{k.may=()=>{k.cam.position.copy(cho)}}
- const dat=(p,q)=>{cho.copy(p);co=true;const m=new T.Matrix4().lookAt(p,q,V(0,1,0)),e=new T.Euler().setFromRotationMatrix(m,'YXZ'),t=D.at(sGoc)[1];k.diToi(sGoc,4,(e.y-Math.atan2(-t.x,-t.z))*180/PI,e.x);giu();k.cam.position.copy(p);k.cam.quaternion.setFromEuler(e)}
+ const dat=(p,q)=>{cho.copy(p);co=true;const m=new T.Matrix4().lookAt(p,q,V(0,1,0)),e=new T.Euler().setFromRotationMatrix(m,'YXZ'),t=D.at(sGoc)[1];k.diToi(sGoc,-4,(e.y-Math.atan2(-t.x,-t.z))*180/PI,e.x);giu();k.cam.position.copy(p);k.cam.quaternion.setFromEuler(e)}
  return{cho,dat,bo(){co=false},toi:(P,Q,g)=>{let t=0,G=1;const A=V(0,0,0),q0=new T.Quaternion(),q1=new T.Quaternion();return{bat(){k.viec('');A.copy(k.cam.position);q0.copy(k.cam.quaternion);q1.setFromRotationMatrix(new T.Matrix4().lookAt(P,Q,V(0,1,0)));const l=A.distanceTo(P);G=g||kep(l/2.4,.8,3.2);k.may=dt=>{t+=dt;const u=em(Math.min(1,t/G));k.cam.position.lerpVectors(A,P,u);k.cam.quaternion.slerpQuaternions(q0,q1,u);if(t>=G){dat(P,Q);this.xong()}}}}}}}
 const dan=(g,f)=>{let t=0;return{bat(){f(0)},buoc(dt){t+=dt;const u=Math.min(1,t/g);f(u);if(u>=1)this.xong()}}}
 const tuVe=k=>k.man(()=>{if(k.dangChay())k.veCu()},650)
@@ -89,7 +89,7 @@ function*kb(){const{kich,may}=N,{noi,chon,cho,man}=kich,c=nt.N.chu,b=nt.N.bac,Q=
  if(st.gd===3){moc(true);yield may.toi(...NHIN.ngoi.map(p=>W(...p)),.8);yield noi(b,'Bác ngồi cạnh','Ăn khỏe thế là tốt. Đi chơi vui nhé cháu!','cuoi');yield man(()=>{N.bat.visible=false;N.quay.visible=false;dem(0);may.dat(...NHIN.quay.map(p=>W(...p)))});yield bam('Trả '+st.gia+' xu');const a=nay().tien;if(a>=st.gia){cong(-st.gia);st.tra=1;kt.keng(1500,.05,.3);kt.keng(2100,.04,.3,.08);vi(k);yield noi(c,Q,cau('traPho',['Cảm ơn nhé! Đầu xuân ghé lại, quán vẫn để phần chỗ.','Đủ rồi! Chúc cả nhà ăn Tết vui vẻ.']),'cuoi')}else{if(a>0)cong(-a);st.tra=1;vi(k);yield noi(c,Q,'Thiếu thì hôm nào ghé trả sau. Người làng cả, lo gì!','cuoi')}st.gd=4}
  if(st.gd===4){moc(true);const i=yield chon('Bụng ấm rồi, đi đâu tiếp đây?',[{nhan:'Đi dạo tiếp'},{nhan:'Ăn thêm bát nữa'}]);if(i){batLai(null);return}tuVe(k);yield cho(9)}}
 return{ten:'Phở Đăng',mota:'Bát phở nóng giữa quán đông',anDan:false,
- bat(){nt.buoc(0,false);if(!nt.N){k.diToi(S_PHO,3,-80);k.cam.position.copy(D.pt(S_PHO,3,1.65));nt.buoc(0,false)}if(!N)dung();N.G.visible=true;const p=W(5.6,1.62,1.6);if(k.cam.position.distanceTo(p)>14)N.may.dat(p,W(2.7,1.32,2.3));else N.may.dat(k.cam.position.clone(),k.cam.position.clone().add(V(0,0,-1).applyQuaternion(k.cam.quaternion)));batLai(null)},
+ bat(){nt.buoc(0,false);if(!nt.N){k.diToi(S_PHO,-3,80);k.cam.position.copy(D.pt(S_PHO,-3,1.65));nt.buoc(0,false)}if(!N)dung();N.G.visible=true;const p=W(5.6,1.62,1.6);if(k.cam.position.distanceTo(p)>14)N.may.dat(p,W(2.7,1.32,2.3));else N.may.dat(k.cam.position.clone(),k.cam.position.clone().add(V(0,0,-1).applyQuaternion(k.cam.quaternion)));batLai(null)},
  tat(){if(!N)return;N.kich.huy();k.haiNut(null);donTay();dem(0);N.G.visible=false;N.bat.visible=false},
  buoc(dt){if(!N||!st)return;N.kich.buoc(dt)},get st(){return st}}}
 
@@ -133,6 +133,6 @@ function*kb(){const{kich,may}=N,{noi,chon,cho}=kich,M=nt.N.mo,B='Mợ Thương',
   // mợ dúi thêm cái kẹo
   if(st.mua===1||st.mua%3===0){nt.cuChi('dui',3);N.keo.visible=true;yield dan(1,u=>{const t=em(u),q=nt.N.mo,p=k.cam.worldToLocal(q.tay[1].n.localToWorld(V(0,-.31,.02)));p.lerp(V(.06,-.13,-.42),t);N.keo.position.copy(p);N.keo.rotation.set(.3,u*3,.2);N.tay.t[0].visible=false;tay(1,V(.085,-.165-.2*(1-t),-.4),V(.3,-.5,-.1))});yield noiM(cau('dui',DUI),'dui','cuoi');N.keo.visible=false;N.tay.visible=false;cuoi()}}}
 return{ten:'Tạp hóa Trang Đương',mota:'Ghé quán mợ Thương',anDan:false,
- bat(){nt.buoc(0,false);if(!nt.N){k.diToi(S_TAP,3,-80);k.cam.position.copy(D.pt(S_TAP,3,1.65));nt.buoc(0,false)}if(!N)dung();N.G.visible=true;const p=W(4.2,1.62,.3);if(k.cam.position.distanceTo(p)>14)N.may.dat(p,W(.95,1.3,.12));else N.may.dat(k.cam.position.clone(),k.cam.position.clone().add(V(0,0,-1).applyQuaternion(k.cam.quaternion)));batLai(null)},
+ bat(){nt.buoc(0,false);if(!nt.N){k.diToi(S_TAP,-3,80);k.cam.position.copy(D.pt(S_TAP,-3,1.65));nt.buoc(0,false)}if(!N)dung();N.G.visible=true;const p=W(4.2,1.62,.3);if(k.cam.position.distanceTo(p)>14)N.may.dat(p,W(.95,1.3,.12));else N.may.dat(k.cam.position.clone(),k.cam.position.clone().add(V(0,0,-1).applyQuaternion(k.cam.quaternion)));batLai(null)},
  tat(){if(!N)return;N.kich.huy();an();N.G.visible=false},
  buoc(dt){if(!N||!st)return;N.kich.buoc(dt)},get st(){return st}}}

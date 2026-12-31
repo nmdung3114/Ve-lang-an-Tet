@@ -272,8 +272,8 @@ Chữ trên biển là tự nghĩ, chỉ giữ màu và kiểu biển của ản
 | 703.1 | 3.9 | 2 | mái bằng | xi măng trần be xám `#c9c5b6` | T1: cửa cuốn kem, cửa cuốn xám<br>T2: cửa chớp nâu | – | – | công tơ |
 | 709.1 | 7.8 | 2 | mái bằng | tường sơn kem vàng `#ecdcb0` | T1: mở, kệ hàng<br>T2: cửa kính nhôm trắng | T2 inox xám nhạt | mái xanh dương | biển “BÁNH KẸO TẾT”, hàng bày trước cửa, đèn lồng |
 | 715.6 | 4.8 | 1 | mái bằng | tường vữa cũ mốc be xám `#b5b0a2` | T1: cửa tôn xanh | – | – | giấy dán tường, hàng bày trước cửa |
-| 721 | 5.6 | 3 | mái bằng | tường sơn xanh lá nhạt `#a8cdb0` | T1: mở, giá quần áo, kéo sang bên cửa xếp nan xanh lá<br>T2: cửa kính nhôm trắng<br>T3: cửa kính nhôm trắng | T2 con tiện | – | biển “SỮA - BỈM - ĐỒ SƠ SINH” |
-| 727.6 | 7.2 | 3 | mái bằng | tường sơn trắng ngà `#e8e4da` | T1: mở, giá quần áo, kéo sang bên cửa xếp nan nâu đen<br>T2: cửa kính nhôm đen<br>T3: cửa kính nhôm đen | – | tôn xanh dương | biển “THỜI TRANG” |
+| 720.9 | 5.6 | 1 | mái bằng, bồn cây trên mép | xi măng xám cũ `#bdb9ad` | T1: cửa gỗ nâu, cửa xếp nan xanh lá | – | tôn xanh xám | nhà thấp có hàng bồn cây trên nóc (choP-00-trai) |
+| 726.4 | 4.8 | 1 | tôn dốc xám | tường vữa cũ `#c4bca8` | T1: mở, kệ hàng | – | tôn xám, hai cột | quầy thấp sát ngã tư (choP-00-trai) |
 
 
 ## 3. Bên phải (đầu làng và s 555–731)
@@ -347,8 +347,7 @@ Từ s 5 đến 553 bên phải là ngòi và ao; hàng cây, ghế đá, cột 
 | 701.3 | 7 | 2 | mái bằng, lan can con tiện | tường sơn kem vàng `#e6d3ae` | T1: cửa chớp nâu, cửa xếp nan xanh lá<br>T2: cửa chớp nâu | T2 con tiện nâu đỏ | tôn xanh dương | – |
 | 707.8 | 5.7 | 2 | mái bằng, lan can con tiện | tường sơn kem vàng `#ecc9a0` | T1: cửa xếp nan bạc<br>T2: cửa kính nhôm trắng | T2 con tiện cam | – | đèn lồng |
 | 713.4 | 5.2 | 2 | mái bằng | tường sơn trắng `#dfe6ea` | T1: mở, kệ hàng<br>T2: cửa kính nhôm trắng | – | tôn đỏ | biển “BIA - RƯỢU - NƯỚC NGỌT”, hàng bày trước cửa |
-| 719.2 | 6.2 | 2 | mái bằng | tường sơn trắng `#ece9e0` | T1: mở, giá quần áo, kéo sang bên cửa xếp nan nâu đen<br>T2: cửa kính nhôm trắng | – | tôn xanh dương | biển “GIÀY DÉP - TÚI XÁCH”, hàng bày trước cửa |
-| 726.4 | 7.8 | 2 | mái bằng | tường sơn cam `#ef7f3f` | T1: kính cửa hàng<br>T2: cửa kính nhôm trắng | – | – | biển “MẸ VÀ BÉ” |
+| 719 | 5.8 | 1 | tôn dốc nâu đỏ | tường vữa cũ `#b8b1a1` | T1: mở, kệ hàng; cửa gỗ nâu | – | bạt xám, hai cột | sạp hàng bày dưới bạt (choP-00-trai) |
 
 
 ## 4. Ven ngòi, bên phải s 5–553

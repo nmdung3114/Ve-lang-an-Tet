@@ -1,0 +1,479 @@
+diff --git a/anh_luoi.js b/anh_luoi.js
+new file mode 100644
+index 0000000..4e2daef
+--- /dev/null
++++ b/anh_luoi.js
+@@ -0,0 +1,48 @@
++// Ảnh vân vẽ muộn: lúc dựng làng chỉ chạy thử hàm vẽ trên một bút giả (cho bộ số ngẫu nhiên chạy đúng nhịp như cũ, làng không xê dịch),
++// tới khi ảnh sắp lên card đồ hoạ mới vẽ thật vào một tấm nháp dùng chung rồi bỏ. Không tấm nào phải nằm chờ trong bộ nhớ.
++// anhLuoi(w, h, ve, so): w, h là cỡ thật; ve(bút) vẽ cả tấm, gọi lại nhiều lần phải ra một hình; so = [lấy số, đặt số] của bộ ngẫu nhiên mà hàm vẽ dùng.
++// Chỉ vẽ muộn khi đang mở game (sau đó mỗi chương dựng một ít, vẽ ngay là được).
++import * as T from 'three'
++
++export const LUOI = { mo: true }     // chay.js tắt khi mở xong
++const khong = () => {}
++export const GIA = (() => {
++  const o = {}, P = typeof CanvasRenderingContext2D === 'undefined' ? null : CanvasRenderingContext2D.prototype
++  if (P) for (const k of Object.getOwnPropertyNames(P)) { const d = Object.getOwnPropertyDescriptor(P, k); if (d && typeof d.value === 'function') o[k] = khong }
++  const mau = { addColorStop: khong }
++  o.createLinearGradient = o.createRadialGradient = o.createConicGradient = () => mau; o.createPattern = () => null; o.measureText = () => ({ width: 0 })
++  return o
++})()
++export const butGia = (w, h) => Object.assign(Object.create(GIA), { canvas: { width: w, height: h } })
++
++// ----- tấm nháp -----
++let nhap = null, cua = null, luc = 0
++export const veNguon = s => {
++  if (nhap && cua === s) return nhap
++  nhap = nhap || document.createElement('canvas'); nhap.width = s._w; nhap.height = s._h; cua = s; luc = performance.now()
++  const [lay, dat] = s._so || [khong, khong], a = lay(), t = performance.now()
++  if (s._sd !== undefined) dat(s._sd)
++  s._ve(nhap.getContext('2d'))
++  if (s._sd !== undefined) dat(a)
++  s._cham = performance.now() - t
++  return nhap
++}
++// lâu không vẽ gì thì trả lại chỗ của tấm nháp
++export const donNhap = () => { if (nhap && nhap.width > 1 && performance.now() - luc > 3000) { nhap.width = nhap.height = 1; cua = null } }
++
++export const anhLuoi = (w, h, ve, so, ngay) => {
++  let t
++  if (LUOI.mo && !ngay) {
++    const sd = so && so[0](); ve(butGia(w, h))
++    t = new T.CanvasTexture(null); const s = t.source; s._w = w; s._h = h; s._so = so; s._sd = sd; s._ve = ve
++  } else { const c = document.createElement('canvas'); c.width = w; c.height = h; ve(c.getContext('2d')); t = new T.CanvasTexture(c) }
++  t.colorSpace = T.SRGBColorSpace
++  return t
++}
++// ảnh gộp vẽ thêm dần từng ô: ghi lại các lần vẽ, lúc cần mới vẽ cả tấm. Trả {t, them(ve, so)}
++export const anhGop = (w, h, nen, so) => {
++  const L = [], g = butGia(w, h), t = new T.CanvasTexture(null), s = t.source
++  t.colorSpace = T.SRGBColorSpace; s._w = w; s._h = h; s._ve = x => { x.save(); nen(x); for (const [f, sd] of L) { if (so) so[1](sd); f(x) } x.restore() }
++  if (so) { s._so = so; s._sd = 1 }
++  return { t, them: f => { L.push([f, so && so[0]()]); f(g); cua = cua === s ? null : cua; t.needsUpdate = true } }
++}
+diff --git a/bo_dung_cho.js b/bo_dung_cho.js
+index 8ea68dd..5fcb8eb 100644
+--- a/bo_dung_cho.js
++++ b/bo_dung_cho.js
+@@ -1,5 +1,6 @@
+ // Bộ đồ dựng dùng chung cho khu chợ, đền Đông, ủy ban, nghĩa trang: biển chữ gộp một ảnh, mái đao, bụi cây tròn, trắc bách diệp
+ import * as D from './main.js'
++import { anhGop } from './anh_luoi.js'
+ const { T, PI, V, M, I, sc, add, limb, box, TM } = D
+ 
+ // điện thoại thì vẽ ít chi tiết hơn
+@@ -9,20 +10,14 @@ export const NHE = D.Q.has('dt') || matchMedia('(pointer:coarse)').matches
+ export const taoSo = hat => {
+   let h = hat
+   const r = () => (h = h * 16807 % 2147483647) / 2147483647
+-  return { r, rg: (a, b) => a + (b - a) * r(), ch: a => a[r() * a.length | 0] }
++  return { r, rg: (a, b) => a + (b - a) * r(), ch: a => a[r() * a.length | 0], tt: [() => h, x => { h = x }] }
+ }
+ const so = taoSo(4123)
+ 
+ // ---------- biển chữ: mọi biển vẽ chung vào một tấm ảnh lớn để chỉ tốn một lượt vẽ ----------
+ const CO = NHE ? 1536 : 2048
+ const NET = NHE ? 34 : 52 // số điểm ảnh trên một mét biển
+-const ANH = document.createElement('canvas')
+-ANH.width = ANH.height = CO
+-const BUT = ANH.getContext('2d')
+-BUT.fillStyle = '#888'
+-BUT.fillRect(0, 0, CO, CO)
+-const VAN = new T.CanvasTexture(ANH)
+-VAN.colorSpace = T.SRGBColorSpace
++const GOP = anhGop(CO, CO, c => { c.fillStyle = '#888'; c.fillRect(0, 0, CO, CO) }, so.tt), VAN = GOP.t
+ VAN.anisotropy = 8
+ M.biencho = new T.MeshStandardMaterial({ vertexColors: true, roughness: .55, side: 2, map: VAN, emissive: 0xffffff, emissiveMap: VAN, emissiveIntensity: .1 })
+ let keX = 2, keY = 2, keCao = 0
+@@ -32,7 +27,7 @@ M.gachmoc = new T.MeshStandardMaterial({ vertexColors: true, roughness: .95, sid
+   c.fillStyle = '#a79d8e'
+   c.fillRect(0, 0, w, h)
+   for (let j = 0; j < 16; j++) for (let i = -1; i < 6; i++) { const v = so.rg(-34, 26) | 0; c.fillStyle = `rgb(${212 + v},${206 + v},${200 + v})`; c.fillRect(i * 51.2 + (j % 2) * 25.6 + 1.5, j * 16 + 1.5, 48, 13) }
+-}) })
++}, 1) })
+ M.gachmoc.userData.sz = 1.15
+ 
+ // xin một ô trong ảnh lớn rồi vẽ vào đó; trả về khung toạ độ vân
+@@ -40,13 +35,8 @@ export const oAnh = (w, h, ve, net = 1) => {
+   const a = Math.min(CO - 6, Math.round(w * NET * net)), b = Math.round(h * NET * net)
+   if (keX + a + 3 > CO) { keX = 2; keY += keCao + 3; keCao = 0 }
+   if (keY + b > CO) { console.error('het cho tren anh bien cho'); return [0, 0, .01, .01] }
+-  BUT.save()
+-  BUT.beginPath()
+-  BUT.rect(keX, keY, a, b)
+-  BUT.clip()
+-  BUT.translate(keX, keY)
+-  ve(BUT, a, b)
+-  BUT.restore()
++  const x = keX, y = keY
++  GOP.them(c => { c.save(); c.beginPath(); c.rect(x, y, a, b); c.clip(); c.translate(x, y); ve(c, a, b); c.restore() })
+   const o = [(keX + .5) / CO, 1 - (keY + b - .5) / CO, (keX + a - .5) / CO, 1 - (keY + .5) / CO]
+   keX += a + 3
+   keCao = Math.max(keCao, b)
+diff --git a/bo_nho.js b/bo_nho.js
+index 6ced900..f0efa9c 100644
+--- a/bo_nho.js
++++ b/bo_nho.js
+@@ -7,6 +7,7 @@
+ // Vật nào không muốn đụng tới: userData.giuBoNho = true.
+ import * as T from 'three'
+ import { inflateSync } from 'three/addons/libs/fflate.module.js'
++import { veNguon, donNhap, LUOI } from './anh_luoi.js'
+ 
+ const CO = typeof WeakRef !== 'undefined' && typeof CompressionStream !== 'undefined' && !/[?&]khongnen\b/.test(location.search)
+ const NHO = 2048                     // mảng nhỏ hơn thì để nguyên
+@@ -108,23 +109,35 @@ const docAnh = s => {
+   if (v) { s._d = v; s._doc = luc() }
+   return v || null
+ }
++// ảnh vẽ muộn (anh_luoi.js) có _ve: lúc ai cần tới, như khi đưa lên card, thì vẽ vào tấm nháp chung
++Object.defineProperty(S, 'data', { configurable: true, get() { return this._d !== null && this._d !== undefined ? this._d : (this._y || this._g) && docAnh(this) || (this._ve ? veNguon(this) : null) }, set(v) { this._d = v; this._y = this._g = this._t = this._ve = null } })
+ if (CO) {
+-  Object.defineProperty(S, 'data', { configurable: true, get() { return this._d !== null && this._d !== undefined ? this._d : this._y || this._g ? docAnh(this) : null }, set(v) { this._d = v; this._y = this._g = this._t = null } })
+   // game tự bỏ một ảnh rồi có thể dùng lại: lấy lại nội dung trước khi mất
+   const bo_ = T.Texture.prototype.dispose
+-  T.Texture.prototype.dispose = function () { const s = this.source; if (s && s._t === this && !s._d && !s._g) docAnh(s); if (s && s._t === this) s._t = null; bo_.call(this) }
++  T.Texture.prototype.dispose = function () { const s = this.source; if (s && s._t === this && !s._d && !s._g && !s._ve) docAnh(s); if (s && s._t === this) s._t = null; bo_.call(this) }
+ }
+ const LOAI_ANH = ['map', 'emissiveMap', 'alphaMap', 'bumpMap', 'normalMap', 'roughnessMap']
+ const laCanvas = d => typeof HTMLCanvasElement !== 'undefined' && d instanceof HTMLCanvasElement
+ const RIENG = []                     // [ảnh, hàm còn cần]
+ export const theoAnh = (t, can) => { if (t && t.isTexture) RIENG.push([t, can]) }
+-let anhBan = 0
++let anhBan = 0, anhSau = 0
++const SAP = []                       // ảnh vẽ muộn sắp cần, mỗi vài khung đưa lên card một tấm
+ // một lượt xem xét một ảnh; can: có vật đang cần
+ const xetAnh = (t, can) => {
+   const s = t.source; if (!s || t.isRenderTargetTexture || t.isDataTexture || t.isVideoTexture || t.userData.giuBoNho) return
+   const n = luc(), len = ren.properties.get(t).__version === t.version && !!ren.properties.get(t).__webglTexture
+-  if (s._pv !== t.version) { s._pv = t.version; s._ptu = n; if (s._g) { if (!s._d) docAnh(s); s._g = null } }
++  if (s._pv !== t.version) { s._pv = t.version; s._ptu = n; if (s._g) { if (!s._d && !s._ve) docAnh(s); s._g = null } }
+   if (can || s._giu === luotGiu) s._can = n; else s._can ??= n
++  if (s._ve) {
++    // vẽ muộn: sắp tới gần thì đưa lên card trước, đi xa thì bỏ; tấm nào vẽ lâu thì giữ thêm bản nén, lần sau khỏi vẽ lại
++    if (can && !len) { if (!SAP.includes(t)) SAP.push(t); return }
++    if (len) s._d = null
++    if (can || !len || n - s._can < 6000) return
++    if (s._cham < 6 || s._g) { t.dispose(); return }
++    if (s._ban || n < anhBan || dangLam > 6e6) return 1
++    anhBan = n + 70; s._t = t; const d = docCard(s); s._t = null; if (!d) { s._cham = 0; return }
++    s._ban = 1; giao(d, 4, true).then(u => { s._ban = 0; if (u) { s._g = { u }; TK.goi += u.length } else s._cham = 0 }); return
++  }
+   const c = s._d
+   if (c && !laCanvas(c)) return
+   if (c) { s._w = c.width; s._h = c.height }
+@@ -201,6 +214,7 @@ const xetHinh = g => {
+ const bungHinh = g => { let k = null; for (const a of cac(g)) if (a._g && !a._m && !a._ban && !(a._len >= 0)) { a._ban = 1; const q = a._g; (k = k || []).push(giao(q.u, q.st, false).then(u => { a._ban = 0; if (u && !a._m && a._g === q) { a._m = new q.K(u.buffer); a._doc = luc() } })) } return k }
+ 
+ export const buocBoNho = () => {
++  donNhap()
+   if (!CO || !ren) return
+   const t = luc(); quet(); const d = luc() - t; TK.ms += d; if (d > TK.msDai) TK.msDai = d
+   // three nhớ hình đã nạp theo số khung, mà lượt bóng của khung trước trùng số với đầu khung này: hình vừa bỏ sẽ không được nạp lại, mất hẳn trên màn. Tăng số khung để nó luôn nạp lại
+@@ -208,6 +222,7 @@ export const buocBoNho = () => {
+ }
+ const quet = () => {
+   const n = luc()
++  if (SAP.length && n > anhSau) { const t = SAP.shift(), s = t.source; if (s._can > n - 5000 && !ren.properties.get(t).__webglTexture) { if (s._g && !s._d) { s._ban || bungAnh(s) } else ren.initTexture(t); anhSau = luc() + 40 } return }
+   if (tho && !DOI.size && n - nghi > 15000) { tho.terminate(); tho = null }
+   if (i0 >= L.length) {
+     if (n < hen) return
+@@ -228,7 +243,7 @@ export const sapHien = (o, anh = []) => {
+   if (!CO || !ren) return () => true
+   let con = 0; const cho = p => { con++; p.finally(() => con--) }, X = new Set(anh), n = luc()
+   o && o.traverse(m => { if (!m.geometry) return; m.geometry._can = n; for (const p of bungHinh(m.geometry) || []) cho(p); for (const v of [].concat(m.material || [])) for (const k of LOAI_ANH) if (v[k] && v[k].isTexture) X.add(v[k]) })
+-  for (const t of X) { const s = t.source; s._can = n; if (s._g && !s._d && !s._ban && !ren.properties.get(t).__webglTexture) cho(bungAnh(s)) }
++  for (const t of X) { const s = t.source; s._can = n; if (s._g && !s._d && !s._ban && !ren.properties.get(t).__webglTexture) cho(bungAnh(s)); else if (s._ve && !s._g && !ren.properties.get(t).__webglTexture && !SAP.includes(t)) SAP.push(t) }
+   return () => con <= 0
+ }
+ // vật vừa đóng lại: khỏi chờ hết hạn
+@@ -258,7 +273,7 @@ export const gonKhoi = g => {
+   g.setIndex(new T.BufferAttribute(n > 65535 ? ix.slice(0, k) : Uint16Array.from(ix.subarray(0, k)), 1))
+ }
+ export const moBoNho = o => {
+-  ({ ren, cam, sc, tamNhin } = o)
++  ({ ren, cam, sc, tamNhin } = o); LUOI.mo = false
+   for (const [v, a, x] of o.cap || []) { v._hs = [a, x]; v._hx = v.geometry } // cây đổi bản gần, xa
+   sc.traverse(m => {
+     const g = m.geometry; if (!g) return; g._tinh = true
+diff --git a/cay_lang.js b/cay_lang.js
+index ad109e5..09597e2 100644
+--- a/cay_lang.js
++++ b/cay_lang.js
+@@ -1,12 +1,12 @@
+ // Cây ven ngòi đúng dáng từng loài: bàng tán tầng, si rễ phụ, xoài nhãn tán dày, phượng tán xoè, sữa thẳng tán; thêm giàn leo và hoa giấy.
+ import*as D from'./main.js'
+-import{N,gieo,ng,chon,NHE}from'./van_nha.js'
++import{N,gieo,ng,chon,NHE,SO}from'./van_nha.js'
++import{anhLuoi}from'./anh_luoi.js'
+ const{T,V,PI,CAY,MV,mergeGeometries,ins,TM}=D
+ 
+ // tấm chùm lá: lá tối ở dưới, lá sáng ở trên; kieu 'tron' lá bầu, 'dai' lá thuôn, 'kep' lá kép lông chim, 'hoa' chùm hoa
+ const tamLa=(mau,n,dai,kieu)=>{
+-  const k=NHE?.75:1,c=document.createElement('canvas');c.width=c.height=256*k
+-  const x=c.getContext('2d');x.scale(k,k)
++  const k=NHE?.75:1,t=anhLuoi(256*k,256*k,x=>{x.scale(k,k)
+   const la=(l,b,m)=>{x.fillStyle=m;x.beginPath();x.moveTo(-l/2,0);x.bezierCurveTo(-l*.2,-b,l*.3,-b*.8,l/2,0);x.bezierCurveTo(l*.3,b*.8,-l*.2,b,-l/2,0);x.fill()}
+   for(let i=0;i<n;i++){
+     const t=i/n,a=N()*7,r=Math.sqrt(N())*98,m=mau[Math.min(mau.length-1,(t*mau.length*.85+N()*1.4)|0)]
+@@ -16,7 +16,7 @@ const tamLa=(mau,n,dai,kieu)=>{
+     else{la(l,l*(kieu==='tron'?.36:.2),m);x.strokeStyle='rgba(225,240,170,.28)';x.lineWidth=1.2;x.beginPath();x.moveTo(-l/2,0);x.lineTo(l/2,0);x.stroke()}
+     x.restore()
+   }
+-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
++  },SO);t.anisotropy=4
+   return new T.MeshStandardMaterial({map:t,alphaTest:.4,side:2,roughness:.8,color:kieu==='hoa'?0xffffff:0xc4ccb8})
+ }
+ gieo(4242)
+@@ -31,7 +31,7 @@ const LA={
+   cam:tamLa(['#4a7434','#c9541d','#e06a28','#ee8a3c'],120,30,'hoa'),
+ }
+ // vỏ cây: vân dọc xám nâu
+-{const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');x.fillStyle='#8d8272';x.fillRect(0,0,128,256);for(let i=0;i<520;i++){const g=ng(60,175)|0;x.fillStyle=`rgba(${g},${g*.93|0},${g*.82|0},.3)`;x.fillRect(N()*128,N()*256,ng(1,4),ng(8,46))}for(let i=0;i<26;i++){x.fillStyle=chon(['rgba(190,196,180,.35)','rgba(74,92,58,.35)']);x.beginPath();x.ellipse(N()*128,N()*256,ng(4,13),ng(5,18),0,0,7);x.fill()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;MV.map=t;MV.color.set('#c9bfb0')}
++{const t=anhLuoi(128,256,x=>{x.fillStyle='#8d8272';x.fillRect(0,0,128,256);for(let i=0;i<520;i++){const g=ng(60,175)|0;x.fillStyle=`rgba(${g},${g*.93|0},${g*.82|0},.3)`;x.fillRect(N()*128,N()*256,ng(1,4),ng(8,46))}for(let i=0;i<26;i++){x.fillStyle=chon(['rgba(190,196,180,.35)','rgba(74,92,58,.35)']);x.beginPath();x.ellipse(N()*128,N()*256,ng(4,13),ng(5,18),0,0,7);x.fill()}},SO);t.wrapS=t.wrapT=T.RepeatWrapping;MV.map=t;MV.color.set('#c9bfb0')}
+ 
+ // dựng một mẫu cây: khung cành từ danh sách đoạn, lá rải quanh các cụm [x,y,z,bán kính ngang,bán kính đứng]
+ const mau=()=>{
+diff --git a/chay.js b/chay.js
+index 721a4ee..c3b564f 100644
+--- a/chay.js
++++ b/chay.js
+@@ -1,3 +1,4 @@
++import{gopKhoi}from'./kho_khoi.js'
+ import{thuNen,moBoNho,buocBoNho,gonKhoi,soBoNho,canNap}from'./bo_nho.js'
+ import{NHE,TRAN_NET,vaoLai,ghiCho,giuCho,nhipGhi,thuKhiAn}from'./muc_may.js'
+ import{noiNhanVat}from'./noi_nhan_vat.js'
+@@ -77,8 +78,7 @@ import{khoiTaoKhu,buocKhu,denNgay,KHU}from'./khu_vuc.js';for(const k in M)M[k].u
+ import{gomXa}from'./toancanh_gom.js';gomXa(B,D) // toàn cảnh: rút gọn khối nhà trước khi gộp
+ // ----- gộp khối, nén: pháp tuyến 8 bit, màu 16 bit
+ const KHOI_LANG=[...B.keys()] // tên khối theo thứ tự đưa vào cảnh, cho vat_xa.js
+-const VU2=[],NHO=DT;let dinh=0;for(const[k,g]of B){const[m]=k.split('|');let n=0;for(const q of g)n+=q.attributes.position.count;dinh+=n;const p=new Float32Array(n*3),nn=new Int8Array(n*4),cc=new Uint16Array(n*4),uu=M[m].map?new Float32Array(n*2):null;let o=0;for(const q of g){const a=q.attributes,c=a.position.count;p.set(a.position.array,o*3);if(uu)uu.set(a.uv.array,o*2);for(let i=0;i<c;i++){for(let j=0;j<3;j++){nn[(o+i)*4+j]=Math.max(-127,Math.min(127,a.normal.array[i*3+j]*127));cc[(o+i)*4+j]=Math.min(65535,a.color.array[i*3+j]*.5*65535)}cc[(o+i)*4+3]=65535}o+=c}
+- const x=new T.BufferGeometry();x.setAttribute('position',new T.BufferAttribute(p,3));x.setAttribute('normal',new T.BufferAttribute(nn,4,true));x.setAttribute('color',new T.BufferAttribute(cc,4,true));if(uu)x.setAttribute('uv',new T.BufferAttribute(uu,2));g.length=0;x.computeBoundingSphere();x.userData.khoi=1;const me=new T.Mesh(x,M[m]);me.userData.khoi=k;me.castShadow=m!=='den'&&m!=='nuoc';me.receiveShadow=true;if(['kim','hang','xep','kinh','cuon','chop'].includes(m)||(NHO&&m==='tron'))VU2.push(me);sc.add(me)}B.clear()
++const VU2=[],NHO=DT;let dinh=0;for(const[k,g]of B){const[m]=k.split('|'),x=gopKhoi(g,M[m].map);dinh+=x.attributes.position.count;if(!TINH)gonKhoi(x);x.computeBoundingSphere();x.userData.khoi=1;const me=new T.Mesh(x,M[m]);me.userData.khoi=k;me.castShadow=m!=='den'&&m!=='nuoc';me.receiveShadow=true;if(['kim','hang','xep','kinh','cuon','chop'].includes(m)||(NHO&&m==='tron'))VU2.push(me);sc.add(me)}B.clear()
+ ganDoan(sc,KHOI_LANG)
+ for(const k in M)if(k!=='den'){M[k].color.setScalar(2)}M.den.color.setScalar(2)
+ // ----- đồ nhân bản
+@@ -228,7 +228,7 @@ const napTruoc=()=>{if(!NAP.length){if(NAPT===1){NAPT=2;const n=sc.children.leng
+  const l=NAP.splice(0,document.body.classList.contains('choi')?6:14),cu=l.map(o=>[o.frustumCulled,o.layers.mask]),hien=[];l.forEach(o=>{o.frustumCulled=false;o.layers.enable(5);for(let p=o;p&&p!==sc;p=p.parent)if(!p.visible){p.visible=true;hien.push(p)}});sc.matrixWorldAutoUpdate=false
+  // vẽ một lần ra màn, một lần ra bản soi mặt nước vì hai chỗ dùng chương trình khác nhau
+  ren.setRenderTarget(bonN);ren.render(sc,camN);ren.setRenderTarget(null);ren.setViewport(0,0,1,1);ren.setScissor(0,0,1,1);ren.setScissorTest(true);ren.render(sc,camN);ren.setScissorTest(false);ren.setViewport(0,0,innerWidth,innerHeight);sc.matrixWorldAutoUpdate=true;l.forEach((o,i)=>{o.frustumCulled=cu[i][0];o.layers.mask=cu[i][1]});hien.forEach(o=>o.visible=false)}
+-if(!TINH){for(const o of sc.children)if(o.geometry&&o.geometry.userData.khoi)gonKhoi(o.geometry);moBoNho({ren,cam,sc,cap:CAYXA,tamNhin:()=>TC.bat?900:cam.far})}
++if(!TINH){moBoNho({ren,cam,sc,cap:CAYXA,tamNhin:()=>TC.bat?900:cam.far})}
+ if(DT&&!TINH){for(const l of[he,nang,...den,...dR])l.layers.enable(5);for(const o of sc.children)if(!o.isLight&&!o.isCamera)themNap(o);NAPT=1}
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();giuCho();$('man').classList.add('co');const m=()=>{if(!document.hidden)ngoai.location.reload()};window.setTimeout(m,900);document.addEventListener('visibilitychange',m)})
+ // ----- đi bộ tự do
+diff --git a/kho_khoi.js b/kho_khoi.js
+new file mode 100644
+index 0000000..e5c2733
+--- /dev/null
++++ b/kho_khoi.js
+@@ -0,0 +1,76 @@
++// Kho khối của làng lúc đang dựng (bảng B của main.js): tên "vật liệu|đoạn đường" -> danh sách mảnh.
++// Mỗi mảnh không giữ một BufferGeometry riêng nữa (mỗi cái tốn hơn 2 KB vỏ và 44 byte một đỉnh) mà ghi vào mảng chung của khối: toạ độ, vân số thực;
++// pháp tuyến, màu làm tròn y như lúc gộp nên hình ra không đổi một bit nào. Mã cũ vẫn đọc mảnh như BufferGeometry: attributes.position.array, clone(), setAttribute().
++import * as T from 'three'
++import { LUOI } from './anh_luoi.js'
++
++const DAY = 48 * 128                 // số đỉnh mỗi tấm
++class Tam { constructor(n, uv) { this.n = 0; this.max = n; this.p = new Float32Array(n * 3); this.N = new Int8Array(n * 3); this.c = null; this.u = uv ? new Float32Array(n * 2) : null } }
++const tN = v => Math.max(-127, Math.min(127, v * 127)), tC = v => Math.min(65535, v * .5 * 65535)
++const raN = q => (q + (q > 0 ? .3 : q < 0 ? -.3 : 0)) / 127, raC = q => q === 65535 ? 2 : (q + .3) / 32767.5
++const thuoc = (array, itemSize) => ({ isBufferAttribute: true, array, itemSize, count: array.length / itemSize, normalized: false })
++
++class Manh {
++  constructor(t, o, n, m) { this.t = t; this.o = o; this.n = n; this.m = m; this.r = null }
++  get mauArr() {
++    const c = new Float32Array(this.n * 3), m = this.m; if (m) for (let i = 0; i < c.length; i += 3) { c[i] = m[0]; c[i + 1] = m[1]; c[i + 2] = m[2] } else { const s = this.t.c, o = this.o * 3; for (let i = 0; i < c.length; i++) c[i] = raC(s[o + i]) } return c
++  }
++  get attributes() {
++    if (this.r) return this.r
++    const { t, o, n } = this, a = {}, E = this
++    a.position = thuoc(t.p.subarray(o * 3, (o + n) * 3), 3)
++    Object.defineProperty(a, 'normal', { enumerable: true, get() { const r = new Float32Array(n * 3); for (let i = 0; i < r.length; i++) r[i] = raN(t.N[o * 3 + i]); return thuoc(r, 3) } })
++    if (t.u) a.uv = thuoc(t.u.subarray(o * 2, (o + n) * 2), 2)
++    Object.defineProperty(a, 'color', { enumerable: true, get() { return thuoc(E.mauArr, 3) } })
++    return a
++  }
++  get index() { return null }
++  setAttribute(k, v) { if (!this.r) { const a = this.attributes; this.r = {}; for (const i in a) { const q = a[i]; this.r[i] = q } } this.r[k] = v; this.n = this.r.position.count; return this }
++  clone() { const g = new T.BufferGeometry(), a = this.attributes; for (const k in a) { const q = a[k]; g.setAttribute(k, new T.BufferAttribute(q.array.slice(), q.itemSize)) } return g }
++  // nhân màu cả mảnh
++  nhanMau(x, y, z) {
++    if (this.m) { this.m = [this.m[0] * x, this.m[1] * y, this.m[2] * z].map(Math.fround); return }
++    const k = [x, y, z]; if (this.r) { const a = this.r.color.array; for (let i = 0; i < a.length; i++) a[i] *= k[i % 3]; return }
++    const s = this.t.c, o = this.o * 3; for (let i = 0; i < this.n * 3; i++) s[o + i] = tC(raC(s[o + i]) * k[i % 3])
++  }
++  // chép vào khối gộp từ đỉnh d
++  ghi(p, nn, cc, uu, d) {
++    const { n, m } = this; if (this.r) { ghiThuong(this.r, p, nn, cc, uu, d); return n }
++    const { t, o } = this; p.set(t.p.subarray(o * 3, (o + n) * 3), d * 3); if (uu) uu.set(t.u.subarray(o * 2, (o + n) * 2), d * 2)
++    const M = m && m.map(tC); for (let i = 0, a = o * 3, b = d * 4; i < n; i++, a += 3, b += 4) { nn[b] = t.N[a]; nn[b + 1] = t.N[a + 1]; nn[b + 2] = t.N[a + 2]; if (M) { cc[b] = M[0]; cc[b + 1] = M[1]; cc[b + 2] = M[2] } else { cc[b] = t.c[a]; cc[b + 1] = t.c[a + 1]; cc[b + 2] = t.c[a + 2] } cc[b + 3] = 65535 }
++    return n
++  }
++}
++const ghiThuong = (a, p, nn, cc, uu, o) => {
++  const c = a.position.count, N = a.normal.array, C = a.color.array; p.set(a.position.array, o * 3); if (uu) uu.set(a.uv.array, o * 2)
++  for (let i = 0; i < c; i++) { for (let j = 0; j < 3; j++) { nn[(o + i) * 4 + j] = tN(N[i * 3 + j]); cc[(o + i) * 4 + j] = tC(C[i * 3 + j]) } cc[(o + i) * 4 + 3] = 65535 }
++}
++
++// danh sách mảnh của một khối; coVan: vật liệu có ảnh vân thì mới giữ toạ độ vân
++const nhanMang = (L, coVan) => {
++  let tam = null
++  const them = g => {
++    const a = g.attributes; if (!LUOI.mo || g instanceof Manh || g.index || !a || !a.position || !a.normal || !a.color || a.color.itemSize !== 3 || coVan && !a.uv) return g
++    const n = a.position.count, P = a.position.array, N = a.normal.array, C = a.color.array
++    if (!tam || tam.n + n > tam.max) tam = new Tam(Math.max(n, tam ? Math.min(DAY, tam.max * 2) : Math.max(384, n)), coVan)
++    const t = tam, o = t.n; t.n += n; t.p.set(P, o * 3); if (coVan) t.u.set(a.uv.array, o * 2); for (let i = 0; i < n * 3; i++) t.N[o * 3 + i] = tN(N[i])
++    let deu = true; for (let i = 3; i < C.length && deu; i++) deu = C[i] === C[i - 3]
++    if (!deu) { t.c = t.c || new Uint16Array(t.max * 3); for (let i = 0; i < n * 3; i++) t.c[o * 3 + i] = tC(C[i]) }
++    return new Manh(t, o, n, deu ? [C[0], C[1], C[2]] : null)
++  }
++  const cu = L.splice(0), day = L.push; Object.defineProperty(L, 'push', { value(...g) { for (const x of g) day.call(L, them(x)); return L.length }, configurable: true, writable: true }); for (const g of cu) L.push(g)
++  return L
++}
++export class KhoKhoi extends Map {
++  constructor(M) { super(); this.M = M }
++  set(k, l) { return super.set(k, LUOI.mo && !Object.prototype.hasOwnProperty.call(l, 'push') ? nhanMang(l, !!(this.M()[k.slice(0, k.indexOf('|'))] || 0).map) : l) }
++}
++// gộp mọi mảnh của một khối thành một hình; xong thì danh sách rỗng, mảng cũ được thả
++export const gopKhoi = (l, coVan) => {
++  let n = 0, o = 0; for (const q of l) n += q instanceof Manh ? q.n : q.attributes.position.count
++  const p = new Float32Array(n * 3), nn = new Int8Array(n * 4), cc = new Uint16Array(n * 4), uu = coVan ? new Float32Array(n * 2) : null, x = new T.BufferGeometry()
++  for (const q of l) if (q instanceof Manh) o += q.ghi(p, nn, cc, uu, o); else { ghiThuong(q.attributes, p, nn, cc, uu, o); o += q.attributes.position.count }
++  l.length = 0
++  x.setAttribute('position', new T.BufferAttribute(p, 3)); x.setAttribute('normal', new T.BufferAttribute(nn, 4, true)); x.setAttribute('color', new T.BufferAttribute(cc, 4, true)); if (uu) x.setAttribute('uv', new T.BufferAttribute(uu, 2))
++  return x
++}
+diff --git a/main.js b/main.js
+index 74e6c84..530f39f 100644
+--- a/main.js
++++ b/main.js
+@@ -13,6 +13,8 @@ import {dungNguoi,chonDo} from './dung_nguoi.js'
+ import{rongDen,batQuaiDen}from'./rong_den.js'
+ import{MAU_MAIN as MD}from'./do_vat.js'
+ import{datVat}from'./vat_xa.js'
++import{anhLuoi}from'./anh_luoi.js'
++import{KhoKhoi}from'./kho_khoi.js'
+ // ===== Làng Gạo: đường chính. Đơn vị mét, x sang đông, z xuống nam. Toạ độ đo trên ảnh vệ tinh =====
+ let sd=5;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*R(),pick=a=>a[R()*a.length|0]
+ const NHE=new URLSearchParams(location.search).has('dt')||(!new URLSearchParams(location.search).has('s')&&matchMedia('(pointer:coarse)').matches),PI=Math.PI,V=(x,y,z)=>new T.Vector3(x,y,z),Q=new URLSearchParams(location.search)
+@@ -43,7 +45,7 @@ const SMAX=735
+ // ảnh vân vẽ bằng canvas; điện thoại dùng bản thu nhỏ, mã vẽ vẫn theo cỡ gốc w x h
+ // điện thoại khoẻ (iPhone màn nét gấp ba, Android nhiều bộ nhớ) thì vẽ nét hơn
+ const MANH=typeof navigator!=='undefined'&&MUC_NHE<2&&(/[?&]manh\b/.test(location.search)||(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1&&devicePixelRatio>=2&&!/[?&]yeu\b/.test(location.search))||(navigator.deviceMemory>=8&&devicePixelRatio>=2.5&&/Android/.test(navigator.userAgent)))
+-const DTV=typeof matchMedia!=='undefined'&&(matchMedia('(pointer:coarse)').matches||/[?&]dt\b/.test(location.search)),tex=(w,h,f)=>{const S=w*h,k=DTV?Math.min(S>6e4?(MANH?.9:.62):1,Math.sqrt((S>1.5e6&&w>1500?(MANH?1.3e6:5.3e5):(MANH?7.5e5:2.63e5))/S)):Math.min(1,Math.sqrt(2.1e6/S)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');if(k<1)x.scale(c.width/w,c.height/h);f(x,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
++const DTV=typeof matchMedia!=='undefined'&&(matchMedia('(pointer:coarse)').matches||/[?&]dt\b/.test(location.search)),tex=(w,h,f,ngay)=>{const S=w*h,k=DTV?Math.min(S>6e4?(MANH?.9:.62):1,Math.sqrt((S>1.5e6&&w>1500?(MANH?1.3e6:5.3e5):(MANH?7.5e5:2.63e5))/S)):Math.min(1,Math.sqrt(2.1e6/S)),W=Math.max(1,Math.round(w*k)),H=Math.max(1,Math.round(h*k)),t=anhLuoi(W,H,x=>{if(k<1)x.scale(W/w,H/h);f(x,w,h)},[laySo,datSo],ngay);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
+ const dom=(c,w,h,n,a,b,al,s)=>{for(let i=0;i<n;i++){const g=rr(a,b)|0;c.fillStyle=`rgba(${g},${g-2},${g-6},${al})`;c.fillRect(R()*w,R()*h,rr(1,s),rr(1,s))}}
+ const loang=(c,w,h,n,k)=>{for(let i=0;i<n*5;i++){const x=R()*w,y=R()<.7?0:R()*h*.7,l=rr(20,h*.5)*(.4+R()),r=rr(1.5,11);for(const o of[-w,0,w]){const g=c.createLinearGradient(0,y,0,y+l);g.addColorStop(0,`rgba(64,60,52,${k*rr(.5,.9)})`);g.addColorStop(1,'rgba(64,60,52,0)');c.fillStyle=g;c.beginPath();c.moveTo(x+o-r,y);c.lineTo(x+o+r,y);c.lineTo(x+o+r*rr(.1,.8),y+l);c.lineTo(x+o-r*rr(.1,.6),y+l);c.fill()}}const g=c.createLinearGradient(0,h,0,h*.72);g.addColorStop(0,`rgba(92,84,66,${k*1.5})`);g.addColorStop(1,'rgba(92,84,66,0)');c.fillStyle=g;c.fillRect(0,h*.72,w,h*.28)}
+ const M={}
+@@ -65,7 +67,7 @@ mat('gach',{map:tex(256,256,(c,w,h)=>{c.fillStyle='#8f8a80';c.fillRect(0,0,w,h);
+ const sang=f=>{const m=f();m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor.rgb;')};return m}
+ M.den=sang(()=>new T.MeshStandardMaterial({vertexColors:true,emissive:0xffffff,emissiveIntensity:.35,roughness:.6,side:2}));M.den.userData.sz=1
+ // ===== gom khối theo đoạn 60 m =====
+-const sc=new T.Scene(),B=new Map();let cur=new T.Matrix4(),kho=0
++const sc=new T.Scene(),B=new KhoKhoi(()=>M);let cur=new T.Matrix4(),kho=0
+ const L=(s,f,d=0)=>{const[p,t]=at(s);cur=new T.Matrix4().makeBasis(V(-t.z,0,t.x),V(0,1,0),V(-t.x,0,-t.z)).setPosition(p.x-t.z*d,0,p.z+t.x*d);kho=Math.floor(s/60);L.cur=cur;f();cur=new T.Matrix4();L.cur=cur}
+ // LF: khung đặt ở lề phải, quay mặt ra đường. K: khung tự do
+ const LF=(s,f,d=0)=>{const[p,t]=at(s);K(new T.Matrix4().makeBasis(V(t.z,0,-t.x),V(0,1,0),V(t.x,0,t.z)).setPosition(p.x-t.z*d,0,p.z+t.x*d),Math.floor(s/60),f)}
+@@ -236,4 +238,5 @@ const batQuai=()=>batQuaiDen({DT:NHE,led,add,limb,RXX,WY,L,sc})
+ const coT0=0
+ export{C6,C7,LEN6,LEN7,LEN8,mau1Xa,T,Reflector,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,mergeGeometries,R,rr,pick,PI,V,Q,C,at,pt,LEN,T0,SMAX,tex,M,mat,sc,B,L,add,hot,box,tam,limb,ball,tube,vong,I,ins,TM,long,DEN,led,day,MAU,nheo,coDo,hat,bien,ron,NG,NGC,nha,SHOP,lan,coTo,tuongRao,raoSat,CAY,MV,cay,cauG,cau,nguoi,xe,xd,ghe,chau,quat,dao,khoiNha,RB,RE,WY,cauS,S1,S2,congDen,DT,DH,san,dien,DEN2,maiCong,rong,batQuai,RXX,tru,congSat,dai,chuM,chu,px,sang,setKho,DAYDIEN,DENDUONG,LF,K,mau1,C2,C3,C4,LEN2,LEN3,LEN4,C5,LEN5,TUYEN,ganDuong,DANHA,maiDoc,hoi,coT0,giuR,MANH,themMin,NGUOI_TINH}
+ // đặt lại bộ số ngẫu nhiên chung (canh.js dùng để phần dựng sau không bị xê dịch)
+-export const laySo=()=>sd,datSo=x=>{sd=x}
++export function laySo(){return sd}
++export function datSo(x){sd=x}
+diff --git a/mat_nuoc.js b/mat_nuoc.js
+index 2e9464c..ca9d2ae 100644
+--- a/mat_nuoc.js
++++ b/mat_nuoc.js
+@@ -1,7 +1,8 @@
+ // Ao, mương dọc đường làng: khoét mặt đất thật, dựng kè, nối vào mặt nước chung; thêm mặt đường, vỉa hè đúng màu ảnh.
+ import*as D from'./main.js'
+ import*as DK from'./dang_ky.js'
+-import{gieo,N,ng,chon,NHE}from'./van_nha.js'
++import{gieo,N,ng,chon,NHE,SO}from'./van_nha.js'
++import{anhLuoi}from'./anh_luoi.js'
+ const{T,V,M,pt,WY,B,add,sc,ins}=D
+ 
+ // thêm một vùng nước: danh sách [s,d] đi vòng quanh; mau là màu kè
+@@ -40,17 +41,18 @@ export const thaBeo=(s,d,rs,rd,n,kieu='sung')=>{
+ }
+ // ----- mặt đường nhựa cũ: xám đều, vá mờ, vệt nước, vệt bánh xe, cát dạt hai mép -----
+ {
+-  const W=1024,k=NHE?.75:1,c=document.createElement('canvas');c.width=W*k;c.height=W*k;const x=c.getContext('2d');x.scale(k,k);gieo(515)
++  const W=1024,k=NHE?.75:1,t=anhLuoi(W*k,W*k,x=>{x.scale(k,k);gieo(515)
+   x.fillStyle='#77787a';x.fillRect(0,0,W,W)
+   const lap=(px,py,ve)=>{for(const a of[-W,0,W])for(const b of[-W,0,W]){x.save();x.translate(px+a,py+b);ve();x.restore()}}
+   for(let i=0;i<70;i++){const r=ng(30,150),t=chon(['70,70,70','132,131,128','104,104,102','64,63,60']),al=ng(.05,.16),sx=ng(.5,1.6);lap(N()*W,N()*W,()=>{x.scale(sx,1);const g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,`rgba(${t},${al})`);g.addColorStop(1,`rgba(${t},0)`);x.fillStyle=g;x.fillRect(-r,-r,2*r,2*r)})}
+   for(let i=0;i<52000;i++){const g=ng(66,150)|0;x.fillStyle=`rgba(${g},${g},${g},.32)`;x.fillRect(N()*W,N()*W,ng(1,3.2),ng(1,3.2))}
+   for(let i=0;i<5;i++){const w=ng(60,130),h=ng(50,190),r=ng(-.05,.05);lap(N()*W,N()*W,()=>{x.rotate(r);x.fillStyle='rgba(64,64,66,.13)';x.beginPath();x.roundRect(0,0,w,h,14);x.fill();x.strokeStyle='rgba(44,44,44,.13)';x.lineWidth=2.5;x.stroke()})}
+   for(let i=0;i<9;i++){let a=0,b=0;const Q=[[0,0]];for(let j=0;j<13;j++){a+=ng(-22,22);b+=ng(4,34);Q.push([a,b])}lap(N()*W,N()*W,()=>{x.strokeStyle='rgba(52,52,50,.42)';x.lineWidth=1.6;x.beginPath();Q.forEach((q,j)=>j?x.lineTo(...q):x.moveTo(...q));x.stroke()})}
+-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;M.nhua.map=t
++  },SO)
++  t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;M.nhua.map=t
+ }
+ // ngả màu vỉa hè từ vàng cát sang xám xi măng như ảnh, chỉ đoạn đường làng
+-for(let q=-1;q<=12;q++)for(const g of B.get('via|'+q)||[]){const a=g.attributes.color.array;for(let i=0;i<a.length;i+=3){a[i]*=.76;a[i+1]*=.81;a[i+2]*=.92}}
++for(let q=-1;q<=12;q++)for(const g of B.get('via|'+q)||[]){if(g.nhanMau){g.nhanMau(.76,.81,.92);continue}const a=g.attributes.color.array;for(let i=0;i<a.length;i+=3){a[i]*=.76;a[i+1]*=.81;a[i+2]*=.92}}
+ // vạch gờ giảm tốc vàng, nắp cống, vệt cát mép đường
+ export const matDuong=()=>{
+   gieo(808)
+diff --git a/van_nha.js b/van_nha.js
+index 3d23331..bec1aed 100644
+--- a/van_nha.js
++++ b/van_nha.js
+@@ -1,9 +1,11 @@
+ // Vân bề mặt cho nhà cửa đường làng: một tấm atlas cho cửa, cửa sổ, gạch ốp; một tấm atlas cho biển hiệu; vài vân lát được
+ import*as D from'./main.js'
++import{anhLuoi,anhGop}from'./anh_luoi.js'
+ const{T,M,mat,PI}=D
+ 
+ // bộ số ngẫu nhiên riêng để không làm xê dịch cảnh của phần khác
+ let hat=77
++export const SO=[()=>hat,x=>{hat=x}]
+ export const N=()=>(hat=(hat*48271)%2147483647)/2147483647
+ export const gieo=h=>{hat=((h*7919+13)%2147483646|0)+1}
+ export const ng=(a,b)=>a+(b-a)*N()
+@@ -13,11 +15,8 @@ export const NHE=D.Q.has('dt')||(!D.Q.has('s')&&matchMedia('(pointer:coarse)').m
+ 
+ // tạo tấm vẽ, trả về texture; k là tỉ lệ thu nhỏ so với cỡ gốc
+ const tam=(w,h,k,ve,lap=true)=>{
+-  const c=document.createElement('canvas')
+-  c.width=Math.round(w*k);c.height=Math.round(h*k)
+-  const x=c.getContext('2d');x.scale(k,k);ve(x,w,h)
+-  const t=new T.CanvasTexture(c)
+-  t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
++  const t=anhLuoi(Math.round(w*k),Math.round(h*k),x=>{x.scale(k,k);ve(x,w,h)},SO)
++  t.anisotropy=8
+   if(lap)t.wrapS=t.wrapT=T.RepeatWrapping
+   return t
+ }
+@@ -232,9 +231,7 @@ mat('luoi',{map:atlasL,alphaTest:.35,roughness:.5,metalness:.3},0)
+ // ===== atlas biển hiệu: cấp ô dần, mỗi biển vẽ một lần =====
+ const BW=2048,BH=2048,BO=[512,128]
+ const kB=NHE?(D.MANH?.75:.5):1
+-const cvB=document.createElement('canvas');cvB.width=BW*kB;cvB.height=BH*kB
+-const cB=cvB.getContext('2d');cB.scale(kB,kB)
+-const texB=new T.CanvasTexture(cvB);texB.colorSpace=T.SRGBColorSpace;texB.anisotropy=8
++const gopB=anhGop(BW*kB,BH*kB,x=>x.scale(kB,kB),SO),texB=gopB.t;texB.anisotropy=8
+ mat('bien',{map:texB,emissiveMap:texB,emissive:0xffffff,emissiveIntensity:.05,roughness:.6},0)
+ Object.defineProperty(M.bien,'emissiveIntensity',{get:()=>.02+M.hang.emissiveIntensity*.28,set(){}})
+ let soB=0;const coB=new Map()
+@@ -247,6 +244,7 @@ export const oBien=(khoa,b)=>{
+   if(i===undefined){
+     i=soB++;if(i>=64)throw Error('het o bien');coB.set(khoa,i)
+     const x=i%4*BO[0],y=(i/4|0)*BO[1],w=BO[0],h=BO[1]
++    gopB.them(cB=>{
+     cB.save();cB.beginPath();cB.rect(x,y,w,h);cB.clip();cB.translate(x,y);cB.textAlign='center';cB.textBaseline='middle';gieo(i+300)
+     if(typeof b==='function')b(cB,w,h);else{
+       cB.fillStyle=b.nen;cB.fillRect(0,0,w,h)
+@@ -259,7 +257,7 @@ export const oBien=(khoa,b)=>{
+       if(b.phu){cB.fillStyle=b.mauPhu||b.mau;chuVua(cB,b.phu,x0,h*.82,rong,h*.2,'600 $px '+FONT)}
+       nhieu(cB,0,0,w,h,60,90,160,.08,14)
+     }
+-    cB.restore();texB.needsUpdate=true
++    cB.restore()})
+   }
+   const e=1.5/BW,u=i%4*BO[0]/BW,v=1-(i/4|0)*BO[1]/BH
+   return[u+e,v-BO[1]/BH+e,u+BO[0]/BW-e,v-e]

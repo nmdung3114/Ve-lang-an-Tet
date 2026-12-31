@@ -3,13 +3,13 @@ import { CHUONG } from './mo_chuong_ds.js'
 import { cuon } from './cuon.js'
 import { xemPhim } from './dau.js'
 import { BIA } from './bia_chuong.js'
-const NHOM = [['Trước Tết', [15, 1, 2, 16, 3, 8]], ['Đêm 30', [4, 5, 11]], ['Ngày Tết', [9, 10, 6]], ['Hội làng', [7]], ['Ngoài ra', [12, 13, 14]]]
+export const NHOM = [['Trước Tết', [15, 1, 2, 16, 3, 8]], ['Đêm 30', [4, 5, 11]], ['Ngày Tết', [9, 10, 6, 17]], ['Hội làng', [7]], ['Ngoài ra', [12, 13, 14]]]
 // một dòng nói việc trong chương, thay cho lời dài
 const VIEC = {
   1: 'Đi bộ vào làng, gặp người quen', 2: 'Mua hoa, lá dong, quà Tết', 3: 'Giăng đèn, thắp đôi rồng', 8: 'Dọn mộ, thắp hương',
   4: 'Nồi bánh chưng, cơm tất niên', 5: 'Rước đuốc xông đền', 11: 'Thỉnh chuông, xin lộc', 9: 'Chúc Tết nội ngoại',
   10: 'Hẹn bạn cũ, hát karaoke', 6: 'Rước kiệu, múa rồng', 7: 'Đua thuyền, đu tre, cờ đèn',
-  15: 'Bày lễ, thả cá chép ra ngòi', 16: 'Quăng câu, canh phao, kéo cá',
+  15: 'Bày lễ, thả cá chép ra ngòi', 16: 'Quăng câu, canh phao, kéo cá', 17: 'Chạy xe đi chợ đêm, mua lấy may',
   12: 'Làm một bát phở nóng', 13: 'Quà vặt, buôn chuyện', 14: 'Đá bóng, xem văn nghệ',
 }
 // dựng lại danh sách trong ô #muc; CH: các chương đang có, vao(i): hàm bấm để vào chương i

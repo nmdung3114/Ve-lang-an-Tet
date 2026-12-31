@@ -1,4 +1,4 @@
-// Trường tiểu học Lê Lợi (tuyến 3, bên phải) và mặt trước Trường THPT Nguyễn Đức Thuận (tuyến 2, bên phải).
+// Trường tiểu học Lê Lợi (tuyến 3, bên phải): cổng, hàng rào, hoa giấy; kèm mẫu cây bách tán, lùm cây ven đường. Trường THPT ở truong_c3.js.
 // Theo ảnh chua-00, chua-01, choT-01 và ảnh vệ tinh.
 import * as D from './main.js'
 import { NHE, taoSo, oAnh, danO, dongChu, gopMau, nhanBan, gBuiTron } from './bo_dung_cho.js'
@@ -14,12 +14,12 @@ export const gHoaGiay = (() => {
   return gopMau(ds)
 })()
 // thông bách tán, tán xoè từng tầng
-const gBachTan = (() => {
+export const gBachTan = (() => {
   const ds = [[new T.CylinderGeometry(.05, .2, 11, 6).translate(0, 5.5, 0), '#5c4a38']]
   for (let t = 0; t < 11; t++) { const y = 1.8 + t * .85, R = 2.3 * Math.pow(1 - t / 12, .8), n = NHE ? 5 : 7; for (let i = 0; i < n; i++) { const a = i / n * 2 * PI + t * .5, g = new T.PlaneGeometry(R, R * .34, 3, 1), p = g.attributes.position; for (let j = 0; j < p.count; j++) p.setZ(j, .16 * R * Math.pow(p.getX(j) / R + .5, 2)); ds.push([g.rotateX(-PI / 2).translate(R / 2, 0, 0).rotateY(a).translate(0, y, 0), ch(['#25492a', '#2f5630', '#1f4026'])]) } }
   return gopMau(ds)
 })()
-const HOA = [], TAN = []
+const HOA = []
 
 // ---------- hàng rào trường Lê Lợi: tường thấp có ô lõm, trên là con tiện vàng, trụ vuông ----------
 export const raoLeLoi = (s0, s1) => {
@@ -66,21 +66,7 @@ export const vuonRau = (s0, s1) => {
   for (const [k, s, d, q] of [['nho', 4, 7, .9], ['xoai', 10, 9.5, .85], ['nho', 16, 6.6, .8], ['xoai', 21, 11, .95], ['nho', 27, 7.5, .9]]) if (s0 + s < s1) cay(k, s0 + s, d, q)
   L(s0 + 6, () => { for (let i = 0; i < 9; i++) ball('tron', V(4.05 + rg(-.2, .2), rg(.3, 1.1), rg(-.8, .8)), rg(.14, .24), i % 3 ? '#3f7033' : '#d8322a', [1, .9, 1], 5) })
 }
-// ---------- mặt trước THPT ----------
-export const raoTHPT = (x, z0, z1) => { // trụ xi măng cũ, song sắt sẫm
-  const n = Math.round((z1 - z0) / 3), w = (z1 - z0) / n
-  for (let i = 0; i <= n; i++) { box('cu', .45, 1.9, .45, x, .95, z0 + i * w, '#9a8f70'); box('cu', .56, .12, .56, x, 1.95, z0 + i * w, '#b5a987') }
-  box('cu', .26, .45, z1 - z0, x, .22, (z0 + z1) / 2, '#9a8f70')
-  for (let z = z0 + .2; z < z1; z += NHE ? .22 : .16) limb('kim', V(x, .45, z), V(x, 1.72, z), .013, .01, '#33383a', 4)
-  for (const y of [.62, 1.55]) box('kim', .035, .045, z1 - z0, x, y, (z0 + z1) / 2, '#33383a')
-}
-export const bangDen = x => { // bảng chữ chạy trên cổng
-  const o = oAnh(5.4, .62, (c, a, b) => { c.fillStyle = '#0c0f12'; c.fillRect(0, 0, a, b); dongChu(c, 'CHÀO XUÂN ĐINH MÙI', a * .5, b * .53, a * .9, b * .62, '#46e06a'); c.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < a; i += 3) c.fillRect(i, 0, 1, b) })
-  box('tron', .16, .74, 5.6, x, 5.0, 0, '#23272a')
-  danO(o, 5.4, .62, x + .09, 5.0, 0, PI / 2, '#ffffff')
-}
-export const bachTan = (x, z, k = 1) => TAN.push(TM(V(x, 0, z), r() * 6, k).premultiply(cur()))
-export const xongTruong = () => { nhanBan(gHoaGiay, HOA, { bong: false, xa: 120 }); nhanBan(gBachTan, TAN) }
+export const xongTruong = () => { nhanBan(gHoaGiay, HOA, { bong: false, xa: 120 }) }
 
 // ---------- lùm cây ven đường ruộng (choT-00, choT-01): chuối, bụi rậm sát mép nhựa ----------
 export const lumVenDuong = (s0, s1, d, n) => {

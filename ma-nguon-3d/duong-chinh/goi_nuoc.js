@@ -285,7 +285,7 @@ document.addEventListener('click',e=>{if(!dang||!e.target.closest||!e.target.clo
 
 // đang đứng cạnh bàn trên sân, hay chỉ mới tới gần quán
 const canhBan=(s,d)=>nenCao()>2&&Math.hypot(DQ-d-BX,s-SQ-BZ)<3.2
-const trongQuan=(s,d)=>{const x=DQ-d,z=s-SQ;return x>-13&&x<12&&z>-10&&z<5.5}
+const trongQuan=(s,d)=>{const x=DQ-d,z=s-SQ;return x>-13&&d>-.9&&z>-10&&z<5.5}
 VIEC.push({gan:(s,d)=>!dang&&canhBan(s,d),chu:'Ngồi đánh sâm lốc',lam:kk=>ngoi(kk,true)})
 VIEC.push({gan:(s,d)=>!dang&&trongQuan(s,d),chu:'Vào quán gọi nước',lam:kk=>ngoi(kk,false)})
 // để thử: nhảy thẳng vào bàn, bấm nút, xem trạng thái

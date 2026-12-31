@@ -1,6 +1,7 @@
 // Bờ bên kia ngòi (s -20 tới 404) và lớp nhà thứ hai phía sau: nhà kín đủ mặt, có ngõ đi vào, theo phần nhìn thấy trong ảnh; chỗ không thấy thì nội suy.
 import{C,MO,nenSan,tuongThap,tuongDoc,chauCay,cayTai,xeMay,khung,hop,ong,tu,tru,rao,canhCong,maiVong,DO,tonSong,cau,nhaThat,tuongTru,datCay,ng,N,chon}from'./do_lang.js'
 import{gieo}from'./van_nha.js'
+import{pt}from'./main.js'
 const X0=19.6 // mép trong đường nhỏ ven bờ kia
 // nhà bờ kia: mặt quay ra ngòi
 const nha=(s,w,o)=>nhaThat(s,w,{S:1,lui:X0,...o}),kh=(s,l,f)=>khung(s,1,l,f)
@@ -65,7 +66,9 @@ for(const n of NGO)for(const[e,l,w]of[[-1,17,7.4],[1,17.5,7],[-1,27,8],[1,26.5,8
 const duoc=(s,w,d,TR)=>!TR.some(([a,b,x])=>s+w/2>a&&s-w/2<b&&d<x)
 for(const[l,so]of[[17.5,3],[31,41],[44.5,17]]){let s=10+so%7;while(s<726){gieo(Math.round(s*13+l));const w=ng(8,11.5);if(duoc(s+w/2,w,l,TRONG)&&!CHIEM.some(([a,b,x])=>s+w>a-.3&&s<b+.3&&Math.abs(x-l)<9.5)&&!NGO.some(n=>Math.abs(n-s-w/2)<w/2+1.3))phu2(s+w/2,-1,l,w,ng(8,9.5));else if(l>30&&duoc(s+w/2,4,l,TRONG)&&N()<.6)khung(s+w/2,-1,l+2,()=>cayTai(chon(['xoai','lon','nho']),0,0,ng(.8,1.1)));s+=w+ng(1.2,3.4)}}
 for(const l of[37,51]){let s=-18;while(s<398){gieo(Math.round(s*17+l));const w=ng(8.5,12);if(![79.5,198,287.6].some(n=>Math.abs(n-s-w/2)<w/2+1.4))phu2(s+w/2,1,l,w,ng(8,10));s+=w+ng(1.5,5)}}
-for(const l of[20,33.5]){let s=l<25?592:566;while(s<722){gieo(Math.round(s*19+l));const w=ng(7.5,10);if(![630.8,682.4].some(n=>Math.abs(n-s-w/2)<w/2+1.3)&&!(l<25&&Math.abs(s+w/2-627)<14))phu2(s+w/2,1,l,w,ng(8,9.5));s+=w+ng(1,3)}}
+// chỗ phố chợ Gạo (tuyến 2) chạy chéo qua: bỏ nhà để không đè lên lòng đường và dãy phố
+const raPho=(s,d)=>{const p=pt(s,d);for(let k=1640;k<1710;k+=3)if(pt(k,0).distanceTo(p)<21)return true;return false}
+for(const l of[20,33.5]){let s=l<25?592:566;while(s<722){gieo(Math.round(s*19+l));const w=ng(7.5,10);if(![630.8,682.4].some(n=>Math.abs(n-s-w/2)<w/2+1.3)&&!(l<25&&Math.abs(s+w/2-627)<14)&&!raPho(s+w/2,l+4.5))phu2(s+w/2,1,l,w,ng(8,9.5));s+=w+ng(1,3)}}
 // cây và cau trong vườn sau
 for(let s=6;s<726;s+=9.3){gieo(Math.round(s*7));const d=ng(15.5,29);if(duoc(s,2,d,TRONG.filter(t=>t[0]!==62)))khung(s,-1,d,()=>{N()<.35?0:cayTai(chon(['nho','xoai','nho']),0,0,ng(.7,1))})}
 for(let s=-14;s<400;s+=13.7){gieo(Math.round(s*9+3));khung(s,1,ng(33,36),()=>cayTai(chon(['xoai','nho','lon']),0,0,ng(.8,1.05)))}

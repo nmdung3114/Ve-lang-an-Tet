@@ -7,7 +7,7 @@ Sinh từ `nha_cho_so.js` bằng `node bang_nha_cho.mjs`; sửa số liệu thì
 - Trên phố Chợ Gạo, bên trái là phía bắc, bên phải là phía nam. Trái, phải tính theo chiều đi s tăng. Cửa ghi theo mắt người đứng ngoài đường nhìn vào.
 - Bề ngang nhà ước theo ảnh đường làng và mái trên ảnh vệ tinh, sai số khoảng 1 m. Số tầng, màu, cửa đọc từ ảnh.
 - Chữ trên biển là chữ chung chung tự nghĩ, giữ màu và cỡ biển như ảnh; không chép tên tiệm, số điện thoại, hãng.
-- Tiệm Trang Đương và phở Đăng (bên phải, s 1616 - 1632) dựng riêng ở `nga_tu.js`, không nằm trong bảng.
+- Tiệm Trang Đương và phở Đăng (bên trái, góc đông bắc ngã tư, s 1641 - 1664) dựng riêng ở `nga_tu.js`, không nằm trong bảng.
 - Nhà ghi "không có ảnh chính diện" là đoán, chỉ đúng chỗ và cỡ mái.
 
 ## Bên trái, từ cầu mương tới ngã tư
@@ -35,24 +35,23 @@ Sinh từ `nha_cho_so.js` bằng `node bang_nha_cho.mjs`; sửa số liệu thì
 | 19 | 1546.1 - 1551 | trái | 2 | mái bằng | #eceae2 / #e2e0d6 | #1b3f8c "THUỐC NAM" | gian mở #4a4038, cửa gỗ #6a4632 | bê tông #c9c6ba | con tiện #e6e4da | nhà trắng, biển xanh chữ vàng, cây trước cửa | 16-truoc |
 | 20 | 1551.1 - 1558.4 | trái | 2 | mái bằng | #e8c4b4 / #d9cfae | không | tường #e8c4b4, gian mở #3f3430, tường #e8c4b4 | bê tông #a9b85c | xây gạch #b0483c | ốp gạch hồng, sàn ban công xanh rêu, lưới che xanh lá | 16-phai |
 | 21 | 1558.5 - 1565.4 | trái | 3 | mái bằng, tôn trên nóc #8a9298 | #dcd8c4 / #d9b98a / #d9b98a | không | cửa xếp mở #4a4844, kính, quần áo treo | tôn #d8d6cc | con tiện #e8c93c | con tiện vàng, tay vịn cam, dải gạch xanh lá, gian quần áo cửa kính | 16-phai |
-| 22 | 1565.5 - 1572 | trái | 2 | mái ngói #a85a48 | #2444b4 / #d6cdb4 | #2a48c0 "THỜI TRANG" | kính, quần áo treo, cửa kính | tôn #2444a8 | không | mặt tiền xanh coban, biển viền cam | choT-08-sau |
-| 23 | 1572.1 - 1576.6 | trái | 1 | mái bằng | #8d8478 | #f2f6fa "ẮC QUY" | cửa xếp #5f5c56 | tôn #a89a84 | không | biển trắng xanh, cửa xếp xám | choT-08-trai |
-| 24 | 1576.6 - 1582.2 | trái | 2 | mái bằng | #a89c88 / #cbbfa4 | #dc1f2a "ĐIỆN TỬ - ĐIỆN LẠNH" | sạp hàng mở, gian mở #4a4038 | tôn #2f5fb0 | không | biển đỏ, hiên tôn xanh, thùng hàng và quạt bày ra vỉa hè | choT-08-trai |
-| 25 | 1582.3 - 1589 | trái | 2 | mái bằng | #e6e2d6 / #d9d2bc | #f6f6f2 "SỮA MẸ VÀ BÉ" | cửa kính, kệ hàng, cửa kính, kệ hàng | không | không | biển trắng chữ đỏ, viền đèn xanh | choT-08-truoc |
-| 26 | 1589.1 - 1594.6 | trái | 4 | mái bằng | #9a8a72 / #a99a80 / #8fc9b4 / #8fc9b4 | không | gian mở #3f3a34 | tôn #8f8878 | không | mặt trước còn giàn giáo tre gỗ, sau là nhà bốn tầng xanh ngọc | choT-08-truoc |
-| 27 | 1594.7 - 1599.6 | trái | 2 | mái bằng | #d6d2c6 / #b9b2a2 | #f4f4f0 "THỜI TRANG TRẺ EM" | kính, quần áo treo, cửa kính | tôn #8a857a | song sắt #7a7c78 | biển trắng chữ đen | 15-truoc |
-| 28 | 1599.7 - 1606.2 | trái | 2 | mái bằng | #3a3a3c / #b4aea0 | #15171a "GIÀY DÉP" | tường #1d1e20, cửa kính, kệ hàng, tường #1d1e20 | không | không | mặt đen, chữ vàng, cửa kính | 15-phai, 15-truoc |
-| 29 | 1606.3 - 1608.4 | trái | - | - | #8fae96 | không | - | không | không | ngõ nhỏ, mái tôn xanh, cửa gỗ cũ | 15-phai |
-| 30 | 1608.5 - 1618.4 | trái | 2 | mái bằng, tôn trên nóc #4a7ab0 | #ee5a20 / #d9d6cc | #f0601f "SIÊU THỊ BỈM SỮA" | cửa kính, kệ hàng, cửa kính, kệ hàng, cửa kính | không | không | mặt tiền cam rực, cửa kính lớn | 15-phai |
-| 31 | 1618.5 - 1626.8 | trái | 2 | mái bằng | #dcd2b4 / #e2d8ba | #1f6a9c "ĐỒ GIA DỤNG" | sạp hàng mở, sạp hàng mở, cửa cuốn #6d8f9c | tôn #a8443a | con tiện #e9e2cc | đoán theo mái trên ảnh vệ tinh | (không có ảnh chính diện) |
+| 22 | 1565.5 - 1572.6 | trái | 2 | mái ngói #a85a48 | #2444b4 / #d6cdb4 | #2a48c0 "THỜI TRANG" | kính, quần áo treo, cửa kính | tôn #2444a8 | không | mặt tiền xanh coban, biển viền cam | choT-08-sau |
+| 23 | 1572.7 - 1578 | trái | 1 | mái bằng | #8d8478 | #f2f6fa "ẮC QUY" | cửa xếp #5f5c56 | tôn #a89a84 | không | biển trắng xanh, cửa xếp xám | choT-08-trai |
+| 24 | 1578.1 - 1584.4 | trái | 2 | mái bằng | #a89c88 / #cbbfa4 | #dc1f2a "ĐIỆN TỬ - ĐIỆN LẠNH" | sạp hàng mở, gian mở #4a4038 | tôn #2f5fb0 | không | biển đỏ, hiên tôn xanh, thùng hàng và quạt bày ra vỉa hè | choT-08-trai |
+| 25 | 1584.5 - 1592 | trái | 2 | mái bằng | #e6e2d6 / #d9d2bc | #f6f6f2 "SỮA MẸ VÀ BÉ" | cửa kính, kệ hàng, cửa kính, kệ hàng | không | không | biển trắng chữ đỏ, viền đèn xanh | choT-08-truoc |
+| 26 | 1592.1 - 1598.4 | trái | 4 | mái bằng | #9a8a72 / #a99a80 / #8fc9b4 / #8fc9b4 | không | gian mở #3f3a34 | tôn #8f8878 | không | mặt trước còn giàn giáo tre gỗ, sau là nhà bốn tầng xanh ngọc | choT-08-truoc |
+| 27 | 1598.5 - 1604.6 | trái | 2 | mái bằng | #d6d2c6 / #b9b2a2 | #f4f4f0 "THỜI TRANG TRẺ EM" | kính, quần áo treo, cửa kính | tôn #8a857a | song sắt #7a7c78 | biển trắng chữ đen | 15-truoc |
+| 28 | 1604.7 - 1612.3 | trái | 2 | mái bằng | #3a3a3c / #b4aea0 | #15171a "GIÀY DÉP" | tường #1d1e20, cửa kính, kệ hàng, tường #1d1e20 | không | không | mặt đen, chữ vàng, cửa kính | 15-phai, 15-truoc |
+| 29 | 1612.4 - 1614.8 | trái | - | - | #8fae96 | không | - | không | không | ngõ nhỏ, mái tôn xanh, cửa gỗ cũ | 15-phai |
+| 30 | 1614.9 - 1627.6 | trái | 2 | mái bằng, tôn trên nóc #4a7ab0 | #ee5a20 / #d9d6cc | #f0601f "THẾ GIỚI BỈM SỮA" | cửa kính, kệ hàng, cửa kính, kệ hàng, cửa kính, kệ hàng, cửa kính | không | không | góc tây bắc ngã tư, mặt tiền cam rực, cửa kính lớn; mặt hông ở nga_tu_goc.js | 15-phai |
 
 ## Bên trái, qua ngã tư
 
 | Số | Đoạn s | Bên | Tầng | Mái | Tường (trệt / tầng trên) | Biển | Cửa, trái sang phải | Mái hiên | Lan can | Ghi chú | Ảnh nguồn |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1641.4 - 1651.5 | trái | 2 | mái ngói #b05a46 | #d8c49c / #e0c79a | #1f4fa8 "BIA - NƯỚC NGỌT" | sạp hàng mở, sạp hàng mở, cửa xếp #6f7a78 | tôn #7a7468 | ống ngang #eceae2 | góc ngã tư, biển xanh dương, lan can ống trắng | choP-00-trai |
-| 2 | 1652 - 1660 | trái | 2 | mái ngói #a05040 | #bdb8ac / #c9c4b6 | không | cửa cuốn #8fa09c, cửa cuốn #8fa09c | tôn #a8443a | con tiện #d5d0c0 | hai tầng xám, mái ngói | choP-01-sau |
-| 3 | 1660.1 - 1667.5 | trái | 1 | mái tôn dốc #b5604c | #c4bca8 | #e4d95c "CƠM - PHỞ" | sạp hàng mở, gian mở #4a4038 | tôn #a8443a | không | nhà thấp mái tôn đỏ, biển vàng dựng trên mái | choP-01-sau |
+| 1 | 1647.5 - 1652 | trái | 1 | mái tôn dốc #8d9296 | #d9d0b8 | #c8202a "TẠP HÓA BÀ LÀNH" | sạp hàng mở | tôn #a8443a | không | tạp hóa nhỏ sát Trang Đương, mái tôn; phía trước là cột điện, hàng rau, quán nước (tên và mặt tiền đoán) | bản đồ, ảnh vệ tinh |
+| 2 | 1652.1 - 1657.1 | trái | 1 | mái tôn dốc #8a8f92 | #e8c860 | #f4b81c "BƯU ĐIỆN" | cửa kính, cửa cuốn #c9ccc4 | tôn #a03c34 | không | bưu điện, nhà một tầng (mặt tiền đoán) | bản đồ, ảnh vệ tinh |
+| 3 | 1663.9 - 1667.5 | trái | 1 | mái tôn dốc #b5604c | #c4bca8 | không | cửa xếp #7a8a84 | tôn #a8443a | không | dãy mái tôn đỏ, nối với quán phở | choP-01-sau |
 | 4 | 1667.6 - 1679.6 | trái | 1 | mái tôn dốc #b0503e | #a89e8a | không | tường #a89e8a, cửa gỗ #6a5242, tường #a89e8a, gian mở #4a4038 | không | không | dãy cũ tường gạch bong vữa, mái đỏ | choP-01-trai, choP-01-sau |
 | 5 | 1679.8 - 1691 | trái | 2 | đầu hồi quay ra đường #9a7a62 | #e4e0d4 / #cbbf9e | #f4f0ec "SỬA ĐIỆN THOẠI" | tường #e0702a, cửa kính, kệ hàng, kính, quần áo treo, tường #e0702a | không | song sắt #8a8f8c | biển trắng dài, sau là nhà thô đầu hồi nhọn | choP-01-trai |
 | 6 | 1691.1 - 1696.6 | trái | 1 | mái bằng | #d9d4c4 | #f6f6f4 "Váy Áo Đẹp" | cửa cuốn #d8c48c, kính, quần áo treo | bạt #c8362c | không | biển trắng chữ đen, băng đỏ dưới biển | choP-01-truoc |
@@ -68,33 +67,38 @@ Sinh từ `nha_cho_so.js` bằng `node bang_nha_cho.mjs`; sửa số liệu thì
 | 2 | 1520.1 - 1527.2 | phải | 2 | mái ngói #a85a48 | #ecc84c / #e8dcc0 | #f0c02a "ẢNH VIỆN ÁO CƯỚI" | gian mở #7a6a50, cửa kính, kệ hàng, tường #d43030 | không | uốn cong #d8dcdc | biển vàng, ban công song trắng uốn cong đầy cây | choT-07-phai |
 | 3 | 1527.3 - 1530.8 | phải | 2 | mái bằng | #eba496 / #a9cfe4 | #f2f4f2 "SỬA XE ĐIỆN" | cửa xếp #8c8a84 | không | không | nhà hẹp hồng cam, trên xanh da trời | choT-07-phai |
 | 4 | 1530.9 - 1535.4 | phải | 2 | mái bằng | #c9c9c4 / #dcd8cc | #b4b4ae "QUẦY THUỐC" | cửa kính, tường #e0dfda | không | uốn cong #d9d4c4 | biển xám chữ cam, ban công cong ốp gạch vụn | choT-07-phai |
-| 5 | 1535.5 - 1543.2 | phải | 2 | mái bằng, tôn trên nóc #d8c9a4 | #f0dfa8 / #eddcab | không | cửa kính, cửa xếp mở #8a8478, tường #f0dfa8 | không | hình thoi #8a5136 | ốp gạch vàng kem, lan can gỗ hình thoi, điều hòa trên cửa | choT-07-truoc |
-| 6 | 1543.3 - 1548.2 | phải | 2 | mái bằng, tôn trên nóc #2f62b8 | #c8bca4 / #5a7fc0 | #d4242a "ĐIỆN MÁY" | sạp hàng mở | tôn #2f5fb0 | song sắt #2f55a8 | khung thép xanh, mái tôn xanh trên nóc, biển đỏ | choT-07-truoc |
-| 7 | 1548.3 - 1555.2 | phải | 2 | đầu hồi quay ra đường #7f6a5a | #7a766c / #827e72 | không | cửa tôn #2550a4, gian mở #3a342e, cửa gỗ #5a4636 | tôn #3a6ab4 | không | nhà hai tầng rêu mốc, đầu hồi, vách tôn xanh, ghế nhựa trước cửa | 16-truoc |
-| 8 | 1555.3 - 1560.2 | phải | 2 | mái bằng | #dcc8a0 / #d8c49c | không | gian mở #3a3630 | bê tông #cfc6b0 | ống ngang #efeee8 | gara kem, lan can ống trắng, hai téc nước | 16-trai, 16-truoc |
-| 9 | 1560.3 - 1564.6 | phải | 3 | mái bằng | #e8eaea / #f0f2f2 / #f0f2f2 | không | cửa xếp mở #2f6a4c | tôn #b9a988 | song sắt #f4f6f6 | cửa xếp xanh lá mở, chữa xe, nhà trắng ba tầng lùi sau | 16-trai |
-| 10 | 1564.7 - 1571 | phải | 1 | mái bằng | #c4d6c0 | #eef2f6 (không chữ) | cửa xếp #a8a49a, cửa kính, cửa xếp #a8a49a | không | không | pa nô trắng bạc màu rất to, ốp gạch xanh nhạt | 16-trai |
-| 11 | 1571.1 - 1578 | phải | 2 | mái bằng | #d8a898 / #d9ccb0 | #eef2f8 "ĐIỆN MÁY - ĐIỆN LẠNH" | cửa kính, kệ hàng, cửa kính, kệ hàng, gian mở #4a4038 | không | không | biển trắng xanh lớn, diềm vỏ sò hồng | choT-08-sau |
-| 12 | 1578.1 - 1585 | phải | 2 | mái bằng | #b9b2c0 / #cdb8ac | không | cửa xếp mở #d8c27c, cửa xếp mở #d8c27c | bê tông #a99aa0 | ống ngang #f2f0ea | tường tím xám, cửa xếp hoa sắt vàng, ba ô thoáng | choT-08-phai |
-| 13 | 1585.1 - 1588.8 | phải | 2 | mái bằng | #eceae4 / #e8e6de | không | cửa kính, kệ hàng | tôn #e4e2da | uốn cong #d6d2c6 | nhà trắng, phù điêu hoa lá, trụ gạch đỏ | choT-08-truoc, choT-08-phai |
-| 14 | 1588.9 - 1592.4 | phải | 3 | mái bằng | #b98a5c / #d9a05c / #4a8a5c | #2c9cb8 "ĐIỆN MÁY" | sạp hàng mở | bạt #d9843a | gỗ chéo #c86a2c; song sắt #8a8f8c | biển xanh ngọc, hiên cam, tầng trên xanh lá | choT-08-truoc |
-| 15 | 1592.5 - 1595.6 | phải | 2 | mái ngói #a85a48 | #3f9c54 / #c9b494 | #2f9a4c "QUẦN ÁO" | kính, quần áo treo | không | không | bảng xanh lá cao, cột ốp xanh | 15-truoc, choT-08-truoc |
-| 16 | 1595.7 - 1601.2 | phải | 2 | mái bằng | #d23a7c / #d0c0a4 | #d8437f "ĐỒ SƠ SINH" | tường #b8246a, cửa kính, kệ hàng | không | không | biển hồng lớn, đèn lồng đỏ | 15-truoc |
-| 17 | 1601.3 - 1605.6 | phải | 1 | mái tôn dốc #c87a80 | #c4204c | không | kính, quần áo treo, cửa kính, kệ hàng | tôn #c87a80 | không | mặt đỏ hồng, khung biển sắt để trống, mái tôn hồng | 15-trai |
-| 18 | 1605.7 - 1611.2 | phải | 1 | mái bằng | #a8bfa4 | #d4242a "KEM - SỮA CHUA" | sạp hàng mở, cửa xếp #9ab89c | bạt #d8dcdc | không | bảng quảng cáo đỏ, bạt ni lông trắng, hàng bày kín cửa | 15-trai |
-| 19 | 1611.3 - 1615.6 | phải | 2 | mái bằng | #d9cba4 / #d9cba4 | không | cửa cuốn #7d8f94 | tôn #a8443a | con tiện #e4dcc4 | đoán, nối vào quán phở Đăng | (không có ảnh chính diện) |
+| 5 | 1535.5 - 1541.6 | phải | 2 | mái bằng, tôn trên nóc #d8c9a4 | #f0dfa8 / #eddcab | không | cửa kính, cửa xếp mở #8a8478, tường #f0dfa8 | không | hình thoi #8a5136 | ốp gạch vàng kem, lan can gỗ hình thoi, điều hòa trên cửa | choT-07-truoc |
+| 6 | 1541.7 - 1545.9 | phải | 2 | mái bằng, tôn trên nóc #2f62b8 | #c8bca4 / #5a7fc0 | #d4242a "ĐIỆN MÁY" | sạp hàng mở | tôn #2f5fb0 | song sắt #2f55a8 | khung thép xanh, mái tôn xanh trên nóc, biển đỏ | choT-07-truoc |
+| 7 | 1546 - 1551.9 | phải | 2 | đầu hồi quay ra đường #7f6a5a | #7a766c / #827e72 | không | cửa tôn #2550a4, gian mở #3a342e, cửa gỗ #5a4636 | tôn #3a6ab4 | không | nhà hai tầng rêu mốc, đầu hồi, vách tôn xanh, ghế nhựa trước cửa | 16-truoc |
+| 8 | 1552 - 1556.3 | phải | 2 | mái bằng | #dcc8a0 / #d8c49c | không | gian mở #3a3630 | bê tông #cfc6b0 | ống ngang #efeee8 | gara kem, lan can ống trắng, hai téc nước | 16-trai, 16-truoc |
+| 9 | 1556.4 - 1560.2 | phải | 3 | mái bằng | #e8eaea / #f0f2f2 / #f0f2f2 | không | cửa xếp mở #2f6a4c | tôn #b9a988 | song sắt #f4f6f6 | cửa xếp xanh lá mở, chữa xe, nhà trắng ba tầng lùi sau | 16-trai |
+| 10 | 1560.3 - 1566.7 | phải | 1 | mái bằng | #c4d6c0 | #eef2f6 (không chữ) | cửa xếp #a8a49a, cửa kính, cửa xếp #a8a49a | không | không | pa nô trắng bạc màu rất to, ốp gạch xanh nhạt | 16-trai |
+| 11 | 1566.8 - 1569.3 | phải | - | - | #8a8f92 | không | - | không | không | ngõ nhỏ xuống phía nam | bản đồ |
+| 12 | 1569.4 - 1577.2 | phải | 2 | mái bằng | #d8a898 / #d9ccb0 | #eef2f8 "ĐIỆN MÁY - ĐIỆN LẠNH" | cửa kính, kệ hàng, cửa kính, kệ hàng, gian mở #4a4038 | không | không | biển trắng xanh lớn, diềm vỏ sò hồng | choT-08-sau |
+| 13 | 1577.3 - 1584.1 | phải | 2 | mái bằng | #b9b2c0 / #cdb8ac | không | cửa xếp mở #d8c27c, cửa xếp mở #d8c27c | bê tông #a99aa0 | ống ngang #f2f0ea | tường tím xám, cửa xếp hoa sắt vàng, ba ô thoáng | choT-08-phai |
+| 14 | 1584.2 - 1588.5 | phải | 2 | mái bằng | #eceae4 / #e8e6de | không | cửa kính, kệ hàng | tôn #e4e2da | uốn cong #d6d2c6 | nhà trắng, phù điêu hoa lá, trụ gạch đỏ | choT-08-truoc, choT-08-phai |
+| 15 | 1588.6 - 1592.5 | phải | 3 | mái bằng | #b98a5c / #d9a05c / #4a8a5c | #2c9cb8 "ĐIỆN MÁY" | sạp hàng mở | bạt #d9843a | gỗ chéo #c86a2c; song sắt #8a8f8c | biển xanh ngọc, hiên cam, tầng trên xanh lá | choT-08-truoc |
+| 16 | 1592.6 - 1596.2 | phải | 2 | mái ngói #a85a48 | #3f9c54 / #c9b494 | #2f9a4c "QUẦN ÁO" | kính, quần áo treo | không | không | bảng xanh lá cao, cột ốp xanh | 15-truoc, choT-08-truoc |
+| 17 | 1596.3 - 1599.8 | phải | 2 | mái bằng | #2b2d30 / #b9b2a2 | #17191c "THỜI TRANG NAM" | kính, quần áo treo | không | song sắt #7a7c78 | biển đen chữ trắng, ma nơ canh trước cửa | 15-truoc, choT-08-truoc |
+| 18 | 1599.9 - 1603.4 | phải | 2 | mái bằng | #3f9c54 / #cfc4a8 | #2f8a45 "SỮA - BỈM" | cửa kính, kệ hàng | không | không | biển xanh lá cao, xe đạp trẻ em trước cửa | 15-truoc |
+| 19 | 1603.5 - 1610 | phải | 2 | mái bằng | #d23a7c / #d0c0a4 | #d8437f "ĐỒ SƠ SINH" | tường #b8246a, cửa kính, kệ hàng | không | không | biển hồng lớn, đèn lồng đỏ | 15-truoc |
+| 20 | 1610.1 - 1615.1 | phải | 1 | mái tôn dốc #c87a80 | #c4204c | không | kính, quần áo treo, cửa kính, kệ hàng | tôn #c87a80 | không | mặt đỏ hồng, khung biển sắt để trống, mái tôn hồng | 15-trai |
+| 21 | 1615.2 - 1624.4 | phải | 1 | mái tôn dốc #a8443a | #a8bfa4 | #d4242a "ĐẠI LÝ MINH HÒA" | sạp hàng mở, sạp hàng mở, cửa xếp #9ab89c | bạt #d8dcdc | không | góc tây nam: đại lý mái tôn đỏ, bảng quảng cáo đỏ, bạt ni lông trắng, hàng bày kín cửa (tên tự đặt) | 15-trai |
+| 22 | 1624.5 - 1629.4 | phải | 1 | mái tôn dốc #8a8f92 | #b9b2a2 | không | sạp hàng mở, cửa tôn #7f8d95 | tôn #8a9298 | không | quầy thấp mái tôn xám ở góc, chái ra hai mặt đường | choP-00-trai, ảnh vệ tinh |
 
 ## Bên phải, qua ngã tư
 
 | Số | Đoạn s | Bên | Tầng | Mái | Tường (trệt / tầng trên) | Biển | Cửa, trái sang phải | Mái hiên | Lan can | Ghi chú | Ảnh nguồn |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1654.2 - 1661.6 | phải | 2 | mái bằng, tôn trên nóc #3f70b0 | #c0b49a / #cdbf9e | không | sạp hàng mở, gian mở #4a4038 | tôn #a03c34 | song sắt #7f8f9c | mái tôn xanh trên nóc | choP-01-sau |
-| 2 | 1661.7 - 1674 | phải | 3 | mái bằng | #e4ded0 / #d9d3c2 / #b9b4a4 | #dce8f0 "ĐẠI LÝ VÉ XE" | sạp hàng mở, cửa xếp #6f7a78, cửa gỗ #6a5242 | tôn #a8443a | con tiện #cfc8b4; uốn cong #c4bfae | nhà trắng xám ban công lượn, dù bán hàng trước cửa | choP-01-sau |
-| 3 | 1674.1 - 1680 | phải | 1 | mái bằng | #8fc0b0 | không | gian mở #3a4a44, tường #8fc0b0 | tôn #a03c34 | không | tường xanh ngọc loang, quán cắt tóc | choP-01-sau, choP-01-phai |
-| 4 | 1680.1 - 1690.4 | phải | 1 | mái bằng | #8a867c | không | cửa tôn #d8c07c, cửa tôn #d8c07c, cửa gỗ #6a4032, gian mở #4a4640 | tôn #a03c3c | không | nhà cũ xám, hiên tôn đỏ sẫm chạy dài, cửa tôn vàng | choP-01-phai |
-| 5 | 1690.5 - 1698.4 | phải | 2 | mái ngói #8f4a3c | #b9d49c / #bfd9a4 | không | tường #b9d49c, cửa xếp #8a3a30 | tôn #a03c34 | xây gạch #b0583f | xanh nõn chuối, ban công gạch đỏ, hiên có cột | choP-01-phai, choP-01-truoc |
-| 6 | 1700 - 1709.5 | phải | 1 | mái tôn dốc #3a72b0 | #e8ebe8 | không | tường #e8ebe8, cửa cuốn #d9cba0, tường ô thoáng #e8ebe8 | tôn #3a72b0 | không | nhà thấp trắng, mái tôn xanh | choP-01-truoc |
-| 7 | 1711 - 1725 | phải | 2 | mái ngói #a8584a | #c9c0a8 / #d3cab2 | không | cửa gỗ #6a5242, cửa cuốn #8f9a94, gian mở #4a4038, cửa xếp #7a7a70 | tôn #5f7a94 | con tiện #ded6c0 | mái ngói đỏ, cây xanh phía sau | choP-01-truoc |
+| 1 | 1643.4 - 1648.6 | phải | 1 | mái tôn dốc #a8583c | #c4b9a0 | không | sạp hàng mở, cửa gỗ #6a5242 | tôn #9a5a44 | không | góc đông nam: dãy quán thấp mái tôn nâu đỏ, sạp hàng bày dưới bạt | choP-00-trai, ảnh vệ tinh |
+| 2 | 1648.7 - 1654.1 | phải | 1 | mái tôn dốc #8a8f98 | #cfd3cf | #2a2030 "SALON TÓC" | cửa kính, cửa xếp #7f8d95 | tôn #7f8a94 | không | tiệm tóc nhỏ mái tôn xám (mặt tiền đoán) | bản đồ, ảnh vệ tinh |
+| 3 | 1654.2 - 1661.6 | phải | 2 | mái bằng, tôn trên nóc #3f70b0 | #c0b49a / #cdbf9e | không | sạp hàng mở, gian mở #4a4038 | tôn #a03c34 | song sắt #7f8f9c | mái tôn xanh trên nóc | choP-01-sau |
+| 4 | 1661.7 - 1674 | phải | 3 | mái bằng | #e4ded0 / #d9d3c2 / #b9b4a4 | #dce8f0 "ĐẠI LÝ VÉ XE" | sạp hàng mở, cửa xếp #6f7a78, cửa gỗ #6a5242 | tôn #a8443a | con tiện #cfc8b4; uốn cong #c4bfae | nhà trắng xám ban công lượn, dù bán hàng trước cửa | choP-01-sau |
+| 5 | 1674.1 - 1680 | phải | 1 | mái bằng | #8fc0b0 | không | gian mở #3a4a44, tường #8fc0b0 | tôn #a03c34 | không | tường xanh ngọc loang, quán cắt tóc | choP-01-sau, choP-01-phai |
+| 6 | 1680.1 - 1690.4 | phải | 1 | mái bằng | #8a867c | không | cửa tôn #d8c07c, cửa tôn #d8c07c, cửa gỗ #6a4032, gian mở #4a4640 | tôn #a03c3c | không | nhà cũ xám, hiên tôn đỏ sẫm chạy dài, cửa tôn vàng | choP-01-phai |
+| 7 | 1690.5 - 1698.4 | phải | 2 | mái ngói #8f4a3c | #b9d49c / #bfd9a4 | không | tường #b9d49c, cửa xếp #8a3a30 | tôn #a03c34 | xây gạch #b0583f | xanh nõn chuối, ban công gạch đỏ, hiên có cột | choP-01-phai, choP-01-truoc |
+| 8 | 1700 - 1709.5 | phải | 1 | mái tôn dốc #3a72b0 | #e8ebe8 | không | tường #e8ebe8, cửa cuốn #d9cba0, tường ô thoáng #e8ebe8 | tôn #3a72b0 | không | nhà thấp trắng, mái tôn xanh | choP-01-truoc |
+| 9 | 1711 - 1725 | phải | 2 | mái ngói #a8584a | #c9c0a8 / #d3cab2 | không | cửa gỗ #6a5242, cửa cuốn #8f9a94, gian mở #4a4038, cửa xếp #7a7a70 | tôn #5f7a94 | con tiện #ded6c0 | mái ngói đỏ, cây xanh phía sau | choP-01-truoc |
 
 ## Đường cạnh Đền Đông (tuyến 3), bên trái
 
@@ -135,4 +139,13 @@ Sinh từ `nha_cho_so.js` bằng `node bang_nha_cho.mjs`; sửa số liệu thì
 | 5 | 2190.2 - 2198 | phải | 2 | đầu hồi quay ra đường #c9b98a | #e4e8ea / #e9edef | không | cửa kính, cửa gỗ #6a5242 | bạt #3b3f42 | ống ngang #d9dcdc | nhà trắng đầu hồi, hoa văn vàng | chua-03-phai |
 | 6 | 2198.2 - 2207.6 | phải | 1 | mái ngói #8f5a48 | #c4bca8 | không | cửa gỗ #6a5242, cửa xếp #8a8f8c | không | không | đoán | (không có ảnh chính diện) |
 | 7 | 2207.8 - 2219.5 | phải | 2 | mái bằng | #d9cfb4 / #e0d6bc | không | cửa xếp #7f8d95, cửa cuốn #9aa0a2, cửa gỗ #6a5242 | tôn #a8443a | con tiện #e4dcc4 | đoán | (không có ảnh chính diện) |
+
+## Đầu đường lên trường cấp 2 (tuyến 6)
+
+| Số | Đoạn s | Bên | Tầng | Mái | Tường (trệt / tầng trên) | Biển | Cửa, trái sang phải | Mái hiên | Lan can | Ghi chú | Ảnh nguồn |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 5015.4 - 5021.6 | phải | 2 | mái ngói #8f3a34 | #e4ead8 / #e9e2c8 | #12804a "NHÀ THUỐC" | cửa kính, kệ hàng, cửa kính | không | con tiện #e4dcc4 | nhà thuốc sau lưng Trang Đương, mái đỏ sẫm | bản đồ, ảnh vệ tinh |
+| 2 | 5021.7 - 5028.6 | phải | 2 | mái ngói #8f3a34 | #d9cba8 / #cfc3a4 | không | sạp hàng mở, cửa cuốn #8f9a94 | tôn #a03c34 | song sắt #7f8f9c | nhà mái đỏ sẫm kế nhà thuốc | bản đồ, ảnh vệ tinh |
+| 3 | 5017 - 5023.2 | trái | 2 | mái bằng, tôn trên nóc #8a949c | #cfd6da / #d9dcd8 | #1f3f8c "QUẦN ÁO NAM" | kính, quần áo treo, cửa kính | tôn #7f8a94 | ống ngang #eef0ee | nhà mái tôn xám, cửa hàng quần áo | bản đồ, ảnh vệ tinh |
+| 4 | 5023.3 - 5030.2 | trái | 2 | mái bằng, tôn trên nóc #8a949c | #d8c49a / #e0cfa6 | không | sạp hàng mở, cửa xếp #6f8a80 | tôn #3a6aa8 | con tiện #e9dcc0 | nhà hai tầng, sạp hàng khô | bản đồ, ảnh vệ tinh |
 

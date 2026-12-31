@@ -87,6 +87,7 @@ export const dungVatXa = (sc, M, cam) => {
     sc.add(o)
   }
   for (const v of DS) { v.h = HINH.get(v.khoa); v.x = v.mt.elements[12]; v.z = v.mt.elements[14]; for (const k in v.h[2]) { const i = v.id[k] = LO[k].addInstance(v.h[2][k].lo); LO[k].setMatrixAt(i, v.mt); LO[k].setVisibleAt(i, false) } }
+  for (const h of HINH.values()) for (const b of h) if (b) for (const k in b) b[k] = { lo: b[k].lo } // hình đã chép vào lô, thả bản rời
   capNhatVatXa(cam.position)
 }
 // Chọn mức cho từng vật theo chỗ đứng c; chỉ tính lại khi đã đi hơn một mét hoặc sau nửa giây

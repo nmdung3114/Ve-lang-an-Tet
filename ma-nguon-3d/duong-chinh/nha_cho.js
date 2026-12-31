@@ -315,7 +315,7 @@ const dungNha = n => {
   K(F, Math.floor(sM / 60), () => {
     DANHA.push(V(-4.5, 0, 0).applyMatrix4(cur()))
     const kt = n.cu ? 'cu' : 'tuong', lau = n.lau || [], hB = co ? co.h : 0
-    const hc = 2.62, sau = 10.5
+    const hc = 2.62, sau = n.sau || 10.5
     // tầng trệt cao vừa đủ cho biển nằm dưới sàn trên (trừ khi biển quá to thì cho biển trùm lên)
     const bc0 = lau[0] && lau[0].bc && lau[0].bc.r > 0 && !(lau[0].lui > .8)
     const H0 = n.thap ? 2.75 : lau.length || !co ? (co && bc0 ? Math.max(3.45, hc + hB + (n.hien && n.hien.k !== 'betong' ? .62 : .32)) : 3.45) : Math.max(3.3, 2.85 + hB * .8)
@@ -428,7 +428,7 @@ const dungNha = n => {
     if (r() < .5) D.coTo(.2, 2.6, w / 2 - .12, 1)
     // đồ bày trước cửa, đều nằm trên vỉa hè (cách tim đường trên 4.3 m)
     const xT = 1.05
-    if (n.xe) for (let i = 0; i < n.xe; i++) xeMay(xT + rg(-.1, .15), w / 2 - .6 - i * .72, PI / 2 + rg(-.25, .25))
+    if (n.trongTruoc) ; else if (n.xe) for (let i = 0; i < n.xe; i++) xeMay(xT + rg(-.1, .15), w / 2 - .6 - i * .72, PI / 2 + rg(-.25, .25))
     else if (r() < (n.s0 > 2000 ? .3 : .5) && n.s0 > 1452) xeMay(xT, rg(-.3, .3) * w, PI / 2 + rg(-.4, .4))
     if (n.nguoiMau) for (let i = 0; i < n.nguoiMau; i++) dat(DS.mano, .55, .1, -w / 2 + .5 + i * .62, PI / 2 + rg(-.3, .3), 1, ch(['#f4f4f0', '#ffffff', '#3b3e45', '#a8323a', '#3a5a98']))
     if (n.thung) { for (let i = 0; i < 5; i++) thungHang(rg(.35, .8), (i / 5 - .45) * w, 1 + (r() * 3 | 0)); for (let i = 0; i < 3; i++) dat(DS.quat, 1.15, .06, (i * .13 - .05) * w, PI / 2 + rg(-.3, .3), .9, ch(['#e06a2a', '#3a7ac8', '#c23a4a'])); for (let i = 0; i < 3; i++) dat(DS.ghe, 1.1, .06 + i * .07, w * .42, PI / 2, 1, '#c8232c') }
@@ -436,7 +436,7 @@ const dungNha = n => {
     if (n.chum) { for (let i = 0; i < 7; i++) dat(DS.chum, rg(.5, 1.2), .06, (i / 7 - .5) * w * .9, 0, rg(.7, 1.15), ch(['#8a4a2c', '#7a3f26', '#a05c38'])); for (let i = 0; i < 9; i++) dat(DS.xo, rg(.5, 1.3), .06 + (i % 3) * .1, (.5 - i / 14) * w * .9, 0, 1, ch(['#e6e8ea', '#c8232c', '#2f62b0', '#e6e8ea'])) }
     if (n.ghe) for (let i = 0; i < 4; i++) dat(DS.ghe, rg(.6, 1.1), .06, (i / 4 - .3) * w, rg(0, 6), 1, ch(['#c8232c', '#2f62b0', '#e6e6e2']))
     if (n.du) { limb('kim', V(1.3, .06, w * .3), V(1.3, 2.35, w * .3), .025, .025, '#9aa0a4', 5); add('tron', new T.ConeGeometry(1.15, .42, 8, 1, true).translate(1.0, 2.35, w * .3), '#5f6a78'); box('tron', .7, .6, 1.3, .75, .36, w * .3, '#8a6a44'); for (let i = 0; i < 16; i++) ball('tron', V(.75 + rg(-.28, .28), .72, w * .3 + rg(-.55, .55)), .1, ch(['#e8432e', '#f2a02c', '#69a83c', '#f7d23a']), [1, 1, 1], 5) }
-    if (!n.xe && !n.thung && !n.nguoiMau && !n.chum && !n.du) { const k = r(); if (k < .3) D.quat(xT, -w * .34, rg(.8, 1.15)); else if (k < .5) D.dao(xT, -w * .34, rg(.8, 1.1)); else if (k < .62) D.chau(xT, -w * .34, 1, '#ffb52e') }
+    if (!n.trongTruoc && !n.xe && !n.thung && !n.nguoiMau && !n.chum && !n.du) { const k = r(); if (k < .3) D.quat(xT, -w * .34, rg(.8, 1.15)); else if (k < .5) D.dao(xT, -w * .34, rg(.8, 1.1)); else if (k < .62) D.chau(xT, -w * .34, 1, '#ffb52e') }
     if (n.kieu === 'xang') { // hai cây bơm và cột bảng dịch vụ
       box('via', 1.1, .16, w * .72, .7, .1, w * .1, '#b9b4a8')
       for (const q of [.27, -.12]) { const zz = q * w; box('kim', .42, 1.05, .6, .7, .7, zz, '#eef0ee'); box('kim', .44, .3, .62, .7, .42, zz, '#e0792a'); box('kim', .4, .55, .58, .7, 1.5, zz, '#3f4a52'); tamR('den', .34, .2, .91, 1.58, zz, '#8fb8d8'); tube('tron', [V(.92, 1.2, zz + .22), V(1.15, .5, zz + .34), V(1.05, .22, zz + .1), V(.92, .8, zz + .27)], .022, '#17181b', 12, 5) }
@@ -568,3 +568,4 @@ const XA = { tien: 95, bon: 170, la: 95 } // đồ to nhìn xa hơn
 const CO_BONG = { bon: 1, chum: 1, thung: 1, mano: 1 }
 for (const k in G) if (DS[k].length) nhanBan(G[k], DS[k], { mau: 1, bong: !NHE && !!CO_BONG[k], xa: (NHE ? 1 : 1.8) * (XA[k] || 75), o: NHE ? 45 : 60 })
 window.DS_NHA_CHO = Object.fromEntries(Object.entries(DS).map(([k, v]) => [k, v.length]))
+export { tamR, tamDoc, tamGiac, toi, lanCan, oCua, oTret, maiHien, maiNha, DS, G as MAU_NHO } // pho_moi_nha.js dùng lại

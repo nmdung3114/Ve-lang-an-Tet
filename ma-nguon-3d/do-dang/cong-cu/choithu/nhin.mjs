@@ -1,0 +1,2 @@
+// Đặt máy nhìn một chỗ rồi chụp: nhin.mjs <tên> <s> <d> <hướng độ> [pit] ... (nhiều bộ 5 số, đêm=1 nếu thêm "dem")
+export default async g => { const a = g.ts.filter(x => x !== 'dem'); await g.js('q("dao").click()'); await g.cho(2); for (let i = 0; i < a.length; i += 5) { const [t, s, d, y, p] = a.slice(i, i + 5); await g.js(`L.den1(${s},${d},${y});L.nhin(${y}*Math.PI/180,${p || 0})`); await g.cho(1); await g.chup('n_' + t) } }

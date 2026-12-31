@@ -71,7 +71,7 @@ export const taoNhanVat=({D,sc,DT,k,phu})=>{
     for(const q of TAY){const a=them(new T.Mesh(tayDuoi({...o,ct},q.s),mMin));a.visible=false;boMay.add(a);q.oF=a}
     for(const q of TAY){q.kieu=null}
   }
-  const KIEU={xoe:{co:.22,cai:.25},cam:{co:.62,cai:.75},nam:{co:1.04,cai:.9},kep:{co:[.3,.3,.85,.95],cai:.5},phang:{co:.04,cai:.12,xoe:.15}}
+  const KIEU={xoe:{co:.22,cai:.25},cam:{co:.62,cai:.75},nam:{co:1.04,cai:.9},kep:{co:[.3,.3,.85,.95],cai:.5},phang:{co:.04,cai:.12,xoe:.15},haingon:{co:[.02,.02,1.12,1.16],cai:1.05,xoe:14}}
   // lấy lưới bàn tay theo kiểu nắm, gắn vào xương hoặc vào tay trước máy quay
   const banTay=(q,kieu,F)=>{const kho=F?q.banF:q.ban;if(!kho[kieu]){const g=dungTui_(g=>dungBanTay(g,q.s,{...mo,to:mo.nu?.92:1,...KIEU[kieu]},ct)),m=new T.Mesh(g,mMin);m.castShadow=!F;m.position.y=-CO-.004;(F?q.oF:B['khuyu'+q.ten]).add(m);kho[kieu]=m;rieng.push(m)}for(const i in kho)kho[i].visible=i===kieu;return kho[kieu]}
 
@@ -141,7 +141,8 @@ export const taoNhanVat=({D,sc,DT,k,phu})=>{
       q.f.lerp(q.fd,1-Math.exp(-nhanh*dt));q.k=kieu
       if(thay)banTay(q,kieu,false)
       // cổ tay: khi chắp thì hai bàn tay dựng đứng áp vào nhau
-      const bt=q.ban[kieu];if(bt)bt.quaternion.identity();if(chap>.05&&bt&&!(i===0&&maCam)){q1.setFromUnitVectors(XUONG_,q.dir).invert().multiply(q2.setFromEuler(_e.set(-PI+.25,s*-.0,0)));bt.quaternion.slerp(q1,chap)}
+      const bt=q.ban[kieu];if(bt)bt.quaternion.identity();if(bt&&kieu==='haingon')bt.rotation.set(0,-s*PI/2,0); // giơ hai ngón: lòng bàn tay quay ra trước
+      if(chap>.05&&bt&&!(i===0&&maCam)){q1.setFromUnitVectors(XUONG_,q.dir).invert().multiply(q2.setFromEuler(_e.set(-PI+.25,s*-.0,0)));bt.quaternion.slerp(q1,chap)}
     })
     // góc nhìn thứ nhất: tay và đồ gắn vào máy quay
     boMay.visible=mot;if(mot&&k&&k.cam){if(!k.cam.parent)sc.add(k.cam);if(boMay.parent!==k.cam)k.cam.add(boMay);boMay.position.set(.008*Math.sin(phaB)*diM,-.012*Math.abs(Math.cos(phaB))*diM+.0025*tho,0)
@@ -169,7 +170,7 @@ export const taoNhanVat=({D,sc,DT,k,phu})=>{
     an(){hienThan=true;nhom.visible=false;boMay.visible=false;boDen();khoi.don();tia.don()},
     mac(b){bo={...bo,...b};dung();if('cam'in b)cam(b.cam||null);luu();return nv},layBo:()=>({...bo}),
     cam,dangCam:()=>maCam,doDang:()=>doCam,
-    lam(ma){if(ma==='ngoi'){xom=!xom;return}if(ma==='nhay'){if(nhayT<=0){nhayT=.62;xom=false}return}if(ma==='hut'){nv.hut&&nv.hut();return}dongTac={ma,t:0,dai:ma==='chap'?3.6:2.6}},dangNgoi:()=>xom,
+    lam(ma,dai){if(ma==='ngoi'){xom=!xom;return}if(ma==='nhay'){if(nhayT<=0){nhayT=.62;xom=false}return}if(ma==='hut'){nv.hut&&nv.hut();return}dongTac={ma,t:0,dai:dai||(ma==='chap'?3.6:2.6)}},dangNgoi:()=>xom,
     // điều khiển riêng từng tay (0 phải, 1 trái): {ba,mot,nam,vat,xoay,xoay1,cuc}; null để thả
     tayToi(i,x){const q=TAY[i],c=q.ep&&q.ep.vat;if(c&&(!x||x.vat!==c)&&c.parent)c.parent.remove(c);q.ep=x},haMieng(x){mMieng=x},cuiDau(x,y=0){Q0.cui=x;Q0.xoayX=y},noi(g){noiT=g},
     mieng,huongMat,tayPhai,cao:()=>phongTo*1.75,gocNhin:()=>hienThan?3:1}

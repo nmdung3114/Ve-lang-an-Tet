@@ -8,7 +8,7 @@ const XA = 3.1, NGANG = .5, CAOVAI = 1.52
 // các động tác chỉ thấy được khi nhìn từ ngoài, kèm số giây
 const LAU = { vay: 2.6, chap: 3, nhay: 1.4, hut: 2.4 }
 
-// c: {T,D,cam,DTD,DI,D30, nghi(), huong(), nha():thêm độ cao sàn nhà, buoc(), xe()}
+// c: {T,D,cam,DTD,DI,D30, nghi(), huong(), nha():thêm độ cao sàn nhà, buoc(), xe(): đang ngồi trên xe}
 export const taoGocNhin = c => {
   const { T, cam, DTD, DI } = c, S = DTD.S
   let goc = 1, f = 0, xa = XA, vai = NGANG, v = 0, hN = null, px = S.x, pz = S.z, tam = 0, ngoi = false
@@ -42,6 +42,8 @@ export const taoGocNhin = c => {
 
   // gọi ngay trước khi vẽ
   const truocVe = dt => {
+    // đang lái xe: xe_nguoi.js giữ nhân vật
+    if (c.xe && c.xe()) { f = 0; cam.userData.goc3 = false; px = S.x; pz = S.z; hN = null; return }
     P0.copy(cam.position); Q0.copy(cam.quaternion)
     // đang hút thuốc thì tay phải bận, đuốc tạm hạ xuống
     const ha = dangHut()

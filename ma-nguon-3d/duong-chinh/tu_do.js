@@ -8,6 +8,8 @@ import{dungNguoi}from'./dung_nguoi.js'
 import{mMin}from'./c3_chung.js'
 import{CAM,THU_TU,dungDo}from'./do_cam.js'
 import{taoNhanVat,sangMoTa,BO_MAC_DINH}from'./nhan_vat.js'
+import{moSo}from'./so_ky_niem.js'
+import{duSo}from'./anh_moc.js'
 const PI=Math.PI,MT=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z)
 
 // ===== bảng chọn =====
@@ -16,6 +18,8 @@ VAI_MAU=['#b3261e','#e0562f','#e8a92f','#e9d9b4','#f2f0ea','#8fb0c8','#2f5a7a','
 QUAN_MAU=['#23262d','#33415c','#4d6a92','#8fa3b8','#5b6340','#6b4426','#a08a68','#efe9dc','#f7f4ee','#7a2430','#b3261e','#8f9399'],
 GIAY_MAU=['#e9e6df','#23211f','#6a4326','#8e1f2a','#3a5a8a','#e0b34c','#5b6340','#d9789a']
 const nam=b=>!b.nu,KHONG={ma:'',ten:'Không'},ds=o=>Object.entries(o).filter(([,x])=>!x.le).map(([ma,x])=>({ma,ten:x.ten||x}))
+// món quà của sổ kỷ niệm: đủ cả sổ mới có
+const coMon=ma=>ma!=='may_anh'||duSo()
 // mỗi loại: danh sách món, trường ghi vào bộ đồ, bảng màu, khoảng soi [cao nhìn, xa]
 const LOAI=[
   {ma:'bo',ten:'Bộ sẵn',soi:[.93,4.3]},
@@ -26,7 +30,7 @@ const LOAI=[
   {ma:'quan',ten:'Quần',truong:'quan',mau:'mauQuan',bang:QUAN_MAU,soi:[.62,2.7],co:b=>ds(QUAN).filter(x=>b.nu||!['vay','vaydai','tat','legging'].includes(x.ma))},
   {ma:'giay',ten:'Giày dép',truong:'giay',mau:'mauGiay',bang:GIAY_MAU,soi:[.24,1.7],co:b=>ds(GIAY).filter(x=>b.nu||!['caogot','haigom'].includes(x.ma))},
   {ma:'khan',ten:'Phụ kiện',soi:[1.2,2.2]},
-  {ma:'cam',ten:'Đồ cầm',truong:'cam',soi:[1.0,3.5],co:()=>[KHONG,...THU_TU.map(ma=>({ma,ten:CAM[ma].ten}))]}]
+  {ma:'cam',ten:'Đồ cầm',truong:'cam',soi:[1.0,3.5],co:()=>[KHONG,...THU_TU.filter(coMon).map(ma=>({ma,ten:CAM[ma].ten}))]}]
 const NET=[-.9,-.3,.35,.95]
 // bộ sẵn: [nam, nữ]
 const BO=[
@@ -41,20 +45,20 @@ const BO=[
 const TRONG={mu:'',khan:'',tui:'',kinh:'',cam:'',hoa:'',soc:''}
 
 // ===== giao diện =====
-const CSS=`.dangtu>*:not(canvas):not(.tudo):not(style):not(script){visibility:hidden!important}.dangtu #mo,.dangtu #muc{display:none!important}
+const CSS=`.dangtu>*:not(canvas):not(.tudo):not(.giu):not(style):not(script){visibility:hidden!important}.dangtu #mo,.dangtu #muc{display:none!important}
 .tudo{position:fixed;inset:0;z-index:7;display:none;font-family:"Noto Sans",system-ui,sans-serif;color:#fff4dc}.tudo.co{display:block}
 .tudo button{font:600 14px "Noto Sans",system-ui,sans-serif;color:#fff4dc;background:none;border:0;padding:0;cursor:pointer}
 .tudo .xem{position:absolute;inset:0;touch-action:none;cursor:grab}
 .tudo .bang{position:absolute;left:0;top:0;bottom:0;width:min(60%,520px);display:grid;grid-template:minmax(0,1fr)/auto minmax(0,1fr);background:linear-gradient(90deg,#2a100bf5 82%,#2a100b00);padding:10px 22px max(10px,var(--nh,0px)) var(--t)}
 .tudo .cot{display:flex;flex-direction:column;gap:3px;padding-right:9px;border-right:1px solid #e0b26444;overflow:auto;scrollbar-width:none}
-.tudo .cot button{min-height:38px;padding:0 13px;text-align:left;border-radius:10px;color:#eed9b4;white-space:nowrap}.tudo .cot button.co{background:#a8281d;color:#fff}
+.tudo .cot button{min-height:44px;flex:none;padding:0 13px;text-align:left;border-radius:10px;color:#eed9b4;white-space:nowrap}.tudo .cot button.co{background:#a8281d;color:#fff}
 .tudo .phai{min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;padding-left:10px}
-.tudo .luoi{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px;align-content:start;scrollbar-width:none;padding:1px}
+.tudo .luoi{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px;align-content:start;grid-auto-rows:max-content;scrollbar-width:none;padding:1px 1px 14px}
 .tudo .luoi h3{grid-column:1/-1;margin:3px 0 -2px;font:600 13px "Noto Sans",system-ui,sans-serif;color:#ffd98a}
-.tudo .o{border:1.5px solid #e0b26433;border-radius:11px;background:#47241a;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;min-height:98px}.tudo .o canvas{position:static;width:100%;aspect-ratio:1/.86;display:block}.tudo .o span{font-size:12px;font-weight:500;line-height:1.2;padding:4px 4px 5px;text-align:center}.tudo .o.co{border-color:#ffd98a;background:#7d2a1c;box-shadow:0 0 0 1px #ffd98a}
+.tudo .o{border:1.5px solid #e0b26433;border-radius:11px;background:#47241a;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;min-height:98px}.tudo .o canvas{position:static;width:100%;height:auto;aspect-ratio:1/.86;display:block;flex:none}.tudo .o span{flex:1 0 auto;display:grid;place-items:center;font-size:12.5px;font-weight:600;line-height:1.25;padding:4px 3px 6px;text-align:center;color:#fff4dc;background:#331509}.tudo .o.co span{background:#5e1a10}.tudo .o.co{border-color:#ffd98a;background:#7d2a1c;box-shadow:0 0 0 1px #ffd98a}
 .tudo .mau{display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding:3px 2px;flex:none}.tudo .mau button{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #0006;box-shadow:inset 0 0 0 1px #fff3}.tudo .mau button.co{border-color:#ffd98a;box-shadow:0 0 0 2px #ffd98a}
 .tudo .chinh{position:absolute;right:var(--p);bottom:calc(var(--d) + var(--nb,0px));display:flex;gap:8px}.tudo .chinh button,.tudo .gioi button{min-height:46px;padding:0 17px;border-radius:24px;background:var(--then);border:1.5px solid #e0b26499;box-shadow:0 2px 8px #0007;font-size:15px}.tudo .chinh .xong{background:linear-gradient(#dc4030,#a81e17);border-color:#ffd98a;color:#fff}
-.tudo .gioi{position:absolute;right:var(--p);top:12px;display:flex}.tudo .gioi button{min-height:40px;border-radius:22px 0 0 22px}.tudo .gioi button+button{border-radius:0 22px 22px 0;border-left:0}.tudo .gioi button.co{background:#a8281d;color:#fff}
+.tudo .gioi{position:absolute;right:var(--p);top:12px;display:flex}.tudo .gioi button{min-height:44px;border-radius:22px 0 0 22px}.tudo .gioi button+button{border-radius:0 22px 22px 0;border-left:0}.tudo .gioi button.co{background:#a8281d;color:#fff}
 @media(max-width:700px){.tudo .cot button{padding:0 9px;font-size:13px}}`
 let k=null,hop=null,SC=null,cam=null,nv=null,bo=null,loai='bo',mo=false,xoay=.35,xoayD=.35,soi=null,cu=null,truoc=0,hang=[],keo=null,nenCu=null
 const kho=new Map(),oDat=()=>Object.fromEntries(['.cot','.luoi','.mau','.xem'].map(t=>[t.slice(1),hop.querySelector(t)]))
@@ -62,9 +66,9 @@ const kho=new Map(),oDat=()=>Object.fromEntries(['.cot','.luoi','.mau','.xem'].m
 // dựng khung giao diện một lần
 const dungHop=()=>{
   if(hop)return;const s=document.createElement('style');s.textContent=CSS;document.head.append(s);hop=document.createElement('div');hop.className='tudo'
-  hop.innerHTML=`<div class=xem></div><div class=bang><div class=cot>${LOAI.map(l=>`<button data-l=${l.ma}>${l.ten}</button>`).join('')}</div><div class=phai><div class=luoi></div><div class=mau></div></div></div><div class=gioi><button data-g=0>Nam</button><button data-g=1>Nữ</button></div><div class=chinh><button class=ngau>Ngẫu nhiên</button><button class=xong>Xong</button></div>`
+  hop.innerHTML=`<div class=xem></div><div class=bang><div class=cot>${LOAI.map(l=>`<button data-l=${l.ma}>${l.ten}</button>`).join('')}<button data-l=kyniem>Kỷ niệm</button></div><div class=phai><div class=luoi></div><div class=mau></div></div></div><div class=gioi><button data-g=0>Nam</button><button data-g=1>Nữ</button></div><div class=chinh><button class=ngau>Ngẫu nhiên</button><button class=xong>Xong</button></div>`
   ;(document.getElementById('mo')?.parentElement||document.body).append(hop);const o=oDat();cuon(o.cot);cuon(o.luoi)
-  o.cot.onclick=e=>{const b=e.target.closest('button');if(b){loai=b.dataset.l;ve()}}
+  o.cot.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.l==='kyniem')moSo();else if(b){loai=b.dataset.l;ve()}}
   hop.querySelector('.gioi').onclick=e=>{const b=e.target.closest('button');if(b)doiGioi(+b.dataset.g)}
   hop.querySelector('.ngau').onclick=()=>{mac(ngauNhien());ve()};hop.querySelector('.xong').onclick=()=>dongTuDo()
   // vuốt ngang để xoay người
@@ -112,7 +116,7 @@ const mac=x=>{bo={...bo,...x};nv.mac(bo)}
 // đổi giới: món nào không hợp thì thay món gần nhất
 const doiGioi=g=>{if(!!bo.nu===!!g)return;const x={nu:g,kieu:g?'dai':'ngan',rau:0,rauLun:0};bo.nu=g;const hop_=t=>LOAI.find(l=>l.ma===t).co(bo).some(i=>i.ma===bo[t]);if(!hop_('ao'))x.ao=g?'aodai':'aodainam';if(!hop_('quan'))x.quan='bo';if(!hop_('giay'))x.giay=g?'haigom':'da';mac(x);ve()}
 const lay=a=>a[Math.random()*a.length|0]
-const ngauNhien=()=>{const g=bo.nu,L=t=>LOAI.find(l=>l.ma===t),ao=lay(L('ao').co(bo)).ma,ta=!!AO[ao].ta;return{...TRONG,ao,mau:lay(VAI_MAU),phu:'',quan:ta?'lua':ao==='vay'?'tat':lay(L('quan').co(bo).filter(x=>x.ma!=='tat')).ma,mauQuan:ta?lay(['#efe9dc','#f7f4ee','#23262d']):lay(QUAN_MAU),giay:lay(L('giay').co(bo).filter(x=>x.ma!=='dat')).ma,mauGiay:lay(GIAY_MAU),mu:Math.random()<.45?lay(L('dau').co(bo)).ma:'',mauMu:lay(VAI_MAU),khan:Math.random()<.4?lay(['len','lua','ran']):'',mauKhan:lay(VAI_MAU),tui:Math.random()<.25?lay(['cheo','lo']):'',kinh:Math.random()<.2?lay(['ram','tron']):'',kieu:lay(g?['bui','duoi','dai','vai','mai','xoan','tet']:['ngan','re','vuot','cua','xoan']),cam:Math.random()<.5?lay(THU_TU.filter(x=>!['thuoc','bat_lua'].includes(x))):''}}
+const ngauNhien=()=>{const g=bo.nu,L=t=>LOAI.find(l=>l.ma===t),ao=lay(L('ao').co(bo)).ma,ta=!!AO[ao].ta;return{...TRONG,ao,mau:lay(VAI_MAU),phu:'',quan:ta?'lua':ao==='vay'?'tat':lay(L('quan').co(bo).filter(x=>x.ma!=='tat')).ma,mauQuan:ta?lay(['#efe9dc','#f7f4ee','#23262d']):lay(QUAN_MAU),giay:lay(L('giay').co(bo).filter(x=>x.ma!=='dat')).ma,mauGiay:lay(GIAY_MAU),mu:Math.random()<.45?lay(L('dau').co(bo)).ma:'',mauMu:lay(VAI_MAU),khan:Math.random()<.4?lay(['len','lua','ran']):'',mauKhan:lay(VAI_MAU),tui:Math.random()<.25?lay(['cheo','lo']):'',kinh:Math.random()<.2?lay(['ram','tron']):'',kieu:lay(g?['bui','duoi','dai','vai','mai','xoan','tet']:['ngan','re','vuot','cua','xoan']),cam:Math.random()<.5?lay(THU_TU.filter(x=>!['thuoc','bat_lua'].includes(x)&&coMon(x))):''}}
 // các nhóm món của loại đang mở: {l: kiểu ảnh, tieu, muc, chon(ma), dang(ma), mau, bang}
 const nhomMuc=()=>{
   const L=LOAI.find(l=>l.ma===loai),t=(truong)=>({chon:ma=>mac({[truong]:ma}),dang:ma=>(bo[truong]||'')===ma})
@@ -154,7 +158,7 @@ const veMoc=(c,w)=>{c.save();c.translate(w/2,w/2);c.scale(w/64,w/64);c.strokeSty
 const veDo=ma=>(c,w)=>{if(!k)return;dungPhong();const cuBo=bo;bo=bo||{...BO_MAC_DINH};const m=[k.ren.getClearColor(new T.Color()),k.ren.getClearAlpha(),k.ren.autoClear];const t=document.createElement('canvas');chupMon(t,'cam',ma);k.ren.setClearColor(m[0],m[1]);bo=cuBo;c.save();c.beginPath();c.arc(w/2,w/2,w*.46,0,7);c.clip();c.drawImage(t,12,0,152,152,w*.04,w*.04,w*.92,w*.92);c.restore()}
 // nối vào khung: vòng tùy chọn, cài đặt, nút ở màn đầu
 export const noiTuDo=k_=>{k=k_;if(VONG.some(v=>v.ma==='tu_do'))return
-  VONG.push({ma:'tu_do',ten:'Tủ đồ',nhom:'khac',hinh:veMoc,lam:()=>moTuDo()});for(const ma of THU_TU)VONG.push({ma,ten:CAM[ma].ten,nhom:'cam',hinh:veDo(ma),co:()=>!!NV.v,lam:()=>NV.v.cam(NV.v.dangCam()===ma?null:ma)})
+  VONG.push({ma:'tu_do',ten:'Tủ đồ',nhom:'khac',hinh:veMoc,lam:()=>moTuDo()});for(const ma of THU_TU)VONG.push({ma,ten:CAM[ma].ten,nhom:'cam',hinh:veDo(ma),an:()=>!coMon(ma),co:()=>!!NV.v,lam:()=>NV.v.cam(NV.v.dangCam()===ma?null:ma)})
   // chụp sẵn hình đồ cầm lúc còn ở màn đầu, mỗi khung một món
   let i=0;const san=()=>{if(i>=THU_TU.length||document.body.classList.contains('choi'))return;if(!mo){const t=document.createElement('canvas');t.width=t.height=8;veDo(THU_TU[i++])(t.getContext('2d'),8)}setTimeout(san,120)};setTimeout(san,2500)
   CAI_DAT.push({ma:'tu_do',ten:'Tủ đồ',mo:()=>moTuDo()});const b=document.getElementById('tudo');if(b){const s=document.createElement('style');s.textContent='#tudo{font:600 17px "Noto Sans",system-ui,sans-serif;color:#fff4dc;background:var(--then);border:1.5px solid #e0b26499;box-shadow:0 2px 8px #0007;border-radius:27px;min-height:54px;padding:0 22px;cursor:pointer}@media(max-height:480px){#tudo{min-height:46px}}';document.head.append(s);b.disabled=false;b.onclick=()=>moTuDo()}}

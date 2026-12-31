@@ -8,6 +8,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as CL from './cuoi_lang_so.js'
 import {Gom} from './hinh_nguoi.js'
 import {CHAN} from './dang_ky.js'
+import {NHE as MUC_NHE} from './muc_may.js'
 import {dungNguoi,chonDo} from './dung_nguoi.js'
 import{rongDen,batQuaiDen}from'./rong_den.js'
 import{MAU_MAIN as MD}from'./do_vat.js'
@@ -23,18 +24,25 @@ const LEN=C.getLength(),S0=C.getLengths(1200)[0],T0=(()=>{const a=V(...[px(494,7
 const cg=P=>{const c=new T.CatmullRomCurve3(P.map(p=>V(px(...p)[0],0,px(...p)[1])),false,'catmullrom',.5);c.arcLengthDivisions=900;return c}
 const C2=cg([[395,-50],[440,-20],[540,60],[600,118],[656,168],[691,186],[723,198],[755,210],[789,227],[839,246],[868,261],[905,278],[945,298]]),C3=cg([[762,213],[756,230],[742,254],[728,278],[712,304],[694,335],[678,362],[662,388]]),LEN2=C2.getLength(),LEN3=C3.getLength()
 // tuyến 4: đường Chợ Gạo kéo dài ra Phố Mới, Cầu Gạo, nghĩa trang (s từ 3000, nối vào cuối tuyến 2)
-const C4=cg([[945,298],[1000.6,323.5],[1047.9,344.3],[1104.8,370],[1161.6,396.5],[1209,419.2],[1251.6,438.1],[1294.2,447.6],[1351,459],[1422.1,473.2],[1483.5,488.3],[1540.6,506.3],[1606.9,528.1],[1673.1,547.1],[1749,565.1]]),LEN4=C4.getLength()
+const cM=P=>{const c=new T.CatmullRomCurve3(P.map(p=>V(p[0],0,p[1])),false,'catmullrom',.5);c.arcLengthDivisions=900;return c}
+// đo trên bản đồ phóng 19–20 (31/12/2026); mét trong hệ toạ độ làng
+const C4=cM([[216.7,-224.4],[240,-203],[268.1,-189.3],[338.1,-155],[405.3,-123.5],[458.2,-102.6],[494,-85.3],[527.6,-69],[550,-58.7],[599,-41.9],[645.2,-30.7],[694.2,-13.9],[746,.1],[824.3,25.3],[858.7,34],[905,50],[1015.8,97.6],[1116.6,114.4],[1135,117.7]]),LEN4=C4.getLength()
+// đoạn đường chạy tiếp sau cổng nghĩa trang (s từ 7000), chỉ để vẽ cho liền mắt, xe không chạy tới
+const C8=cM([[1135,117.7],[1200,129.4],[1295.7,148]]),LEN8=C8.getLength()
 // tuyến 5: từ cuối làng ra đường vành đai 2 (s từ 4000, nối vào đầu tuyến 1 theo chiều ngược lại)
 const C5=new T.CatmullRomCurve3(CL.DUONG5.map(p=>{const[x,z]=CL.q(...p);return V(x,0,z)}),false,'catmullrom',.5);C5.arcLengthDivisions=600;const LEN5=C5.getLength()
-const at=s=>{const[c,u]=s>=3990?[C5,(s-4000)/LEN5]:s>=2990?[C4,(s-3000)/LEN4]:s>=1990?[C3,(s-2000)/LEN3]:s>=990?[C2,(s-1000)/LEN2]:[C,(s+T0)/LEN],k=Math.min(1,Math.max(0,u));return[c.getPointAt(k),c.getTangentAt(k)]}
-const DANHA=[],TUYEN=[];for(let s=-20;s<740;s+=4)TUYEN.push([0,at(s)[0]]);for(let s=0;s<LEN2;s+=4)TUYEN.push([1,at(1000+s)[0]]);for(let s=0;s<LEN3;s+=4)TUYEN.push([2,at(2000+s)[0]]);for(let s=0;s<LEN4;s+=4)TUYEN.push([3,at(3000+s)[0]])
+// tuyến 6: từ ngã tư chợ đi thẳng lên trường cấp 2 (s từ 5000); tuyến 7: vòng trong khu đô thị (s từ 6000)
+const C6=cM([[128.9,-266.7],[145,-292],[163.8,-322.7],[210.8,-384.3],[257.5,-448.7],[294.7,-500.5],[333.9,-556.5],[348,-575],[375,-613]]),LEN6=C6.getLength()
+const C7=cM([[692.6,-14.4],[684.8,6.8],[672.7,39.6],[652,95.9],[633.7,145.6],[619.5,184.1],[614.5,192.4],[606.7,195.7],[595.9,193],[562.1,180.6],[534,170.2],[493.6,155.4],[483.9,150],[480.2,141.4],[482.2,131.5],[496.7,92],[513.9,45.1],[534.7,-11.2],[550,-58.7]]),LEN7=C7.getLength()
+const at=s=>{const[c,u]=s>=6990?[C8,(s-7000)/LEN8]:s>=5990?[C7,(s-6000)/LEN7]:s>=4990?[C6,(s-5000)/LEN6]:s>=3990?[C5,(s-4000)/LEN5]:s>=2990?[C4,(s-3000)/LEN4]:s>=1990?[C3,(s-2000)/LEN3]:s>=990?[C2,(s-1000)/LEN2]:[C,(s+T0)/LEN],k=Math.min(1,Math.max(0,u));return[c.getPointAt(k),c.getTangentAt(k)]}
+const DANHA=[],TUYEN=[];for(let s=-20;s<740;s+=4)TUYEN.push([0,at(s)[0]]);for(let s=0;s<LEN2;s+=4)TUYEN.push([1,at(1000+s)[0]]);for(let s=0;s<LEN3;s+=4)TUYEN.push([2,at(2000+s)[0]]);for(let s=0;s<LEN4;s+=4)TUYEN.push([3,at(3000+s)[0]]);for(let s=0;s<LEN6;s+=4)TUYEN.push([5,at(5000+s)[0]]);for(let s=0;s<LEN7;s+=4)TUYEN.push([6,at(6000+s)[0]])
 const ganDuong=(p,r,bo)=>TUYEN.some(([k,q])=>k!==bo&&(q.x-p.x)**2+(q.z-p.z)**2<r*r)
 const pt=(s,d,y=0)=>{const[p,t]=at(s);return V(p.x-t.z*d,y,p.z+t.x*d)}
 const SMAX=735
 // ===== vật liệu có hoạ tiết =====
 // ảnh vân vẽ bằng canvas; điện thoại dùng bản thu nhỏ, mã vẽ vẫn theo cỡ gốc w x h
 // điện thoại khoẻ (iPhone màn nét gấp ba, Android nhiều bộ nhớ) thì vẽ nét hơn
-const MANH=typeof navigator!=='undefined'&&(/[?&]manh\b/.test(location.search)||(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1&&devicePixelRatio>=2&&!/[?&]yeu\b/.test(location.search))||(navigator.deviceMemory>=8&&devicePixelRatio>=2.5&&/Android/.test(navigator.userAgent)))
+const MANH=typeof navigator!=='undefined'&&MUC_NHE<2&&(/[?&]manh\b/.test(location.search)||(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1&&devicePixelRatio>=2&&!/[?&]yeu\b/.test(location.search))||(navigator.deviceMemory>=8&&devicePixelRatio>=2.5&&/Android/.test(navigator.userAgent)))
 const DTV=typeof matchMedia!=='undefined'&&(matchMedia('(pointer:coarse)').matches||/[?&]dt\b/.test(location.search)),tex=(w,h,f)=>{const S=w*h,k=DTV?Math.min(S>6e4?(MANH?.9:.62):1,Math.sqrt((S>1.5e6&&w>1500?(MANH?1.3e6:5.3e5):(MANH?7.5e5:2.63e5))/S)):Math.min(1,Math.sqrt(2.1e6/S)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');if(k<1)x.scale(c.width/w,c.height/h);f(x,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
 const dom=(c,w,h,n,a,b,al,s)=>{for(let i=0;i<n;i++){const g=rr(a,b)|0;c.fillStyle=`rgba(${g},${g-2},${g-6},${al})`;c.fillRect(R()*w,R()*h,rr(1,s),rr(1,s))}}
 const loang=(c,w,h,n,k)=>{for(let i=0;i<n*5;i++){const x=R()*w,y=R()<.7?0:R()*h*.7,l=rr(20,h*.5)*(.4+R()),r=rr(1.5,11);for(const o of[-w,0,w]){const g=c.createLinearGradient(0,y,0,y+l);g.addColorStop(0,`rgba(64,60,52,${k*rr(.5,.9)})`);g.addColorStop(1,'rgba(64,60,52,0)');c.fillStyle=g;c.beginPath();c.moveTo(x+o-r,y);c.lineTo(x+o+r,y);c.lineTo(x+o+r*rr(.1,.8),y+l);c.lineTo(x+o-r*rr(.1,.6),y+l);c.fill()}}const g=c.createLinearGradient(0,h,0,h*.72);g.addColorStop(0,`rgba(92,84,66,${k*1.5})`);g.addColorStop(1,'rgba(92,84,66,0)');c.fillStyle=g;c.fillRect(0,h*.72,w,h*.28)}
@@ -147,7 +155,7 @@ const mauCay=(H,r,n,sz,oo={})=>{const g=[],v=[];const goc=V(0,H*(oo.than||.36),0
  if(oo.re)for(let i=0;i<9;i++){const a=i*.7;lt(V(Math.cos(a)*.75,-.3,Math.sin(a)*.75),V(Math.cos(a)*.16,H*rr(.22,.34),Math.sin(a)*.16),.16,.1)}
  return[mergeGeometries(g),mergeGeometries(v.map(q=>q.index?q.toNonIndexed():q))]}
 const CAY={xoai:[mauCay(7,3.1,330,1.25),LX],lon:[mauCay(9.5,5,620,1.45,{nhanh:12}),LX],bang:[mauCay(7,3.3,230,1.35,{phang:1,than:.42}),LB],phuong:[mauCay(8.5,5.4,300,1.5,{phang:1,than:.3,nhanh:11,cum:.36}),LP],si:[mauCay(8.5,4.6,560,1.3,{re:1,than:.3,nhanh:12}),LS],nho:[mauCay(4.6,1.9,150,1.05),LB],bui:[mauCay(1.7,1.0,60,.75,{than:.2}),LX]}
-const cay=(k,s,d,sz=1)=>ganDuong(pt(s,d),7,s>=3990?4:s>=2990?3:s>=1990?2:s>=990?1:0)||ins('cay_'+k,TM(pt(s,d),rr(0,7),[sz,sz*rr(.92,1.1),sz]))
+const cay=(k,s,d,sz=1)=>ganDuong(pt(s,d),7,s>=5990?6:s>=4990?5:s>=3990?4:s>=2990?3:s>=1990?2:s>=990?1:0)||ins('cay_'+k,TM(pt(s,d),rr(0,7),[sz,sz*rr(.92,1.1),sz]))
 // cau: lá lược
 const cauG=(()=>{const v=[],l=[];v.push(new T.CylinderGeometry(.085,.13,6.4,7,6).translate(0,3.2,0),new T.CylinderGeometry(.07,.1,.8,7).translate(0,6.8,0));for(let i=0;i<10;i++){const a=i/10*2*PI;for(let k=1;k<=14;k++){const t=k/14,x=t*1.9,y=7.1+.85*Math.sin(t*2.3)-t*t*1.15;for(const s of[-1,1]){const q=new T.PlaneGeometry(.13,.62*(1.1-t*.55));q.translate(0,-.28,0).rotateX(s*.75).rotateY(s*.25).translate(x,y,0).rotateY(a);l.push(q)}}}return[mergeGeometries(l),mergeGeometries(v)]})()
 const cau=(s,d,h=1)=>ins('cau',TM(pt(s,d),rr(0,6),[1,h,1]))
@@ -198,7 +206,7 @@ for(let i=0;i<E1.length-1;i++){const a=E1[i],b=E1[i+1],d=b.clone().sub(a),n=V(-d
 }
 // nhà nền đơn giản cho hậu cảnh
 function khoiNha(x,z){if(ganDuong(V(x,0,z).applyMatrix4(cur),12))return;DANHA.push(V(x,0,z).applyMatrix4(cur));const w=rr(6,9),d=rr(6,10),h=pick([3.3,3.4,6.6,6.8]),k=R()<.45?'cu':'tuong',c=pick(['#e9dfc4','#d9d2c2','#cfd8d8','#ecd7a8','#dfe3df','#c9b9a2']);box(k,w,h,d,x,h/2,z,c);if(h<4||R()<.4){const hh=1.7;for(const q of[-1,1]){const p=new T.PlaneGeometry(w+.6,Math.hypot(d/2+.3,hh*1.1));p.rotateX(-PI/2).rotateX(q*Math.atan2(hh,d/2)).translate(x,h+hh/2-.06,z+q*(d/4+.1));add('ngoi',p,pick([NGC,NG,'#a35a45']))}hoi(w,d,x,h,z,hh,c,k)}else{box('cu',w+.3,.2,d+.3,x,h+.1,z,'#b5ae9f');if(R()<.5)limb('kim',V(x,h+.9,z-.7),V(x,h+.9,z+.7),.45,.45,'#c9ced2',10)}for(const s of[-1,1])for(let y=1.4;y<h;y+=3.3)for(const q of[-.25,.25])tam('chop',.95,1.25,x+s*(w/2+.03),y,z+q*d,s,pick(['#6f8f86','#8a5b3c','#5b7fa5','#b9b4a6']))}
-dai(-2.45,2.45,.012,0,SMAX+14,'nhua','#ffffff');dai(-4.6,-2.45,.05,-.5,SMAX,'via','#e9e4d8');dai(2.45,RB+.25,.045,SG0,S2-6,'via','#ddd6c6');dai(2.45,4.6,.05,S2+4,SMAX,'via','#e9e4d8')
+dai(-2.45,2.45,.012,0,SMAX+14,'nhua','#ffffff');dai(-4.6,-2.45,.05,-.5,714,'via','#e9e4d8');dai(2.45,RB+.25,.045,SG0,S2-6,'via','#ddd6c6');dai(2.45,4.6,.05,S2+4,714,'via','#e9e4d8')
 tuongDai(RB,WY-.4,.05,SG0,S2-2,'cu','#a59f90');dai(RB-.02,RB+.3,.16,SG0,S2-6,'cu','#b5ae9f');tuongDai(RB+.3,-.6,.16,SG0,S2-6,'cu','#a9a293');tuongDai(RB-.02,0,.16,SG0,S2-6,'cu','#a9a293')
 dai(RE,RE+2.8,.03,SG1,S1-6,'via','#cfc8b8')
 // ===== cầu =====
@@ -226,6 +234,6 @@ const RXX=11.6,WR=WY
 const rong=(dir,zc,A,B2,C2)=>rongDen({DT:NHE,led,add,limb,RXX,WY,L,sc},dir,zc,A,B2,C2)
 const batQuai=()=>batQuaiDen({DT:NHE,led,add,limb,RXX,WY,L,sc})
 const coT0=0
-export{mau1Xa,T,Reflector,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,mergeGeometries,R,rr,pick,PI,V,Q,C,at,pt,LEN,T0,SMAX,tex,M,mat,sc,B,L,add,hot,box,tam,limb,ball,tube,vong,I,ins,TM,long,DEN,led,day,MAU,nheo,coDo,hat,bien,ron,NG,NGC,nha,SHOP,lan,coTo,tuongRao,raoSat,CAY,MV,cay,cauG,cau,nguoi,xe,xd,ghe,chau,quat,dao,khoiNha,RB,RE,WY,cauS,S1,S2,congDen,DT,DH,san,dien,DEN2,maiCong,rong,batQuai,RXX,tru,congSat,dai,chuM,chu,px,sang,setKho,DAYDIEN,DENDUONG,LF,K,mau1,C2,C3,C4,LEN2,LEN3,LEN4,C5,LEN5,TUYEN,ganDuong,DANHA,maiDoc,hoi,coT0,giuR,MANH,themMin,NGUOI_TINH}
+export{C6,C7,LEN6,LEN7,LEN8,mau1Xa,T,Reflector,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,mergeGeometries,R,rr,pick,PI,V,Q,C,at,pt,LEN,T0,SMAX,tex,M,mat,sc,B,L,add,hot,box,tam,limb,ball,tube,vong,I,ins,TM,long,DEN,led,day,MAU,nheo,coDo,hat,bien,ron,NG,NGC,nha,SHOP,lan,coTo,tuongRao,raoSat,CAY,MV,cay,cauG,cau,nguoi,xe,xd,ghe,chau,quat,dao,khoiNha,RB,RE,WY,cauS,S1,S2,congDen,DT,DH,san,dien,DEN2,maiCong,rong,batQuai,RXX,tru,congSat,dai,chuM,chu,px,sang,setKho,DAYDIEN,DENDUONG,LF,K,mau1,C2,C3,C4,LEN2,LEN3,LEN4,C5,LEN5,TUYEN,ganDuong,DANHA,maiDoc,hoi,coT0,giuR,MANH,themMin,NGUOI_TINH}
 // đặt lại bộ số ngẫu nhiên chung (canh.js dùng để phần dựng sau không bị xê dịch)
 export const laySo=()=>sd,datSo=x=>{sd=x}

@@ -211,7 +211,7 @@ for(const[s,z]of[[306,0],[312.6,1],[546,1],[552.6,0],[163,0]])L(s,()=>{for(let i
 L(447,()=>{for(const[x,z,r]of[[10,-2,.4],[13.5,4,-.5]]){const g=new T.SphereGeometry(1,14,8,0,6.283,PI/2,PI/2).scale(2.1,.55,.62).rotateY(PI/2+r).translate(x,WY+.42,z);add('tron',g,'#8a6238');}nguoi(10,-2,.4,{ngoi:1,y:WY-.15+.2,non:1})})
 L(505,()=>{for(let i=0;i<=3;i++){box('tron',5,.14,.2,10,WY+.12,-2+i*1.4,'#6d5f4c');box('tron',.2,.14,4.4,7.6+i*1.6,WY+.16,0,'#6d5f4c')}for(const[a,b]of[[7.6,-2],[12.4,-2],[7.6,2.2],[12.4,2.2]])limb('cu',V(a,WY-1,b),V(a,WY+1.9,b),.11,.1,'#8a857a',7)})
 // cuối làng để trống lòng đường (đường nối dài ở cuoi_lang.js), phía chợ chặn tầm nhìn
-for(let i=0;i<9;i++)L(752,()=>khoiNha(-34+i*8.5,-6))
+for(let i=0;i<9;i++)L(752,()=>{const x=-34+i*8.5,n=D.DANHA.length;if(V(x,0,-6).applyMatrix4(D.L.cur).distanceTo(pt(5008,0))>40)khoiNha(x,-6);else{D.mau1(()=>khoiNha(x,-6));D.DANHA.length=n}/*ngã tư đã có nhà riêng*/})
 for(let i=0;i<10;i++)cay(i%2?'lon':'xoai',-18-(i*7%5),(i<5?-1:1)*(15+(i%5)*4),1)
 // trả bộ số ngẫu nhiên chung về đúng chỗ cũ để cảnh ở các tệp sau không xê dịch
 D.datSo(1477873329)

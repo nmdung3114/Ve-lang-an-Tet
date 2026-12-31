@@ -1,0 +1,3 @@
+export default async g => { await g.js('L.GN.dat(3)'); await g.mo(5); await g.khi('x.viec==="Nhận đuốc"', 20); await g.bam('#viec'); await g.cho(3)
+ console.log(JSON.stringify(await g.js(`const n=L.NV.v||L.NV,t=L.D30.tayD,r=a=>a.map(x=>+x.toFixed(2));const p=n.tayPhai();const e=t.matrixWorld.elements;const q9=V(0,0,0).applyMatrix4(n.nhom.matrixWorld);const lp=n.nhom.worldToLocal(p.clone());return{tay:r([p.x,p.y,p.z]),duoc:r([e[12],e[13],e[14]]),mat:r(t.matrix.elements),auto:t.matrixAutoUpdate,co:t.visible,con:t.children.map(c=>c.visible+c.type),nhom:r([q9.x,q9.y,q9.z]),lp:r([lp.x,lp.y,lp.z]),goc:n.gocNhin(),cam:L.D30.tayD.parent.children.map(c=>c.type+c.visible)}`)))
+}

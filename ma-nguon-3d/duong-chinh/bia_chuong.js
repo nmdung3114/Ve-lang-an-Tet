@@ -15,4 +15,5 @@ import b13 from './bia/13.webp'
 import b14 from './bia/14.webp'
 import b15 from './bia/15.webp'
 import b16 from './bia/16.webp'
-export const BIA = { 1: b1, 2: b2, 3: b3, 4: b4, 5: b5, 6: b6, 7: b7, 8: b8, 9: b9, 10: b10, 11: b11, 12: b12, 13: b13, 14: b14, 15: b15, 16: b16 }
+import b17 from './bia/17.webp'
+export const BIA = { 1: b1, 2: b2, 3: b3, 4: b4, 5: b5, 6: b6, 7: b7, 8: b8, 9: b9, 10: b10, 11: b11, 12: b12, 13: b13, 14: b14, 15: b15, 16: b16, 17: b17 }

@@ -11,7 +11,7 @@ const CSS = `
 #cdb .dong:last-child{border:0}
 #cdb .dong>span{font-size:16px}
 #cdb .chon{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-#cdb button{min-height:40px;padding:0 14px;border-radius:20px;font:600 14.5px "Noto Sans",system-ui,sans-serif;color:#fff4dc;background:#ffffff12;border:1.5px solid #e0b26459;cursor:pointer;touch-action:manipulation}
+#cdb button{min-height:44px;min-width:44px;padding:0 14px;border-radius:20px;font:600 14.5px "Noto Sans",system-ui,sans-serif;color:#fff4dc;background:#ffffff12;border:1.5px solid #e0b26459;cursor:pointer;touch-action:manipulation}
 #cdb button.co{color:#3a1604;background:linear-gradient(#ffe39a,#f5b63e 55%,#e39a22);border-color:#fff0c4}
 #cdb button:focus-visible{outline:2px solid #ffe3b0;outline-offset:2px}
 #cdb header button{min-width:72px}`

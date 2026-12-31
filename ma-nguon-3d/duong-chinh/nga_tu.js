@@ -1,17 +1,19 @@
-// Góc ngã tư chợ Gạo: tạp hóa Trang Đương, hàng rau và quán nước vỉa hè, phở Đăng
+// Góc đông bắc ngã tư chợ Gạo: tạp hóa Trang Đương ở đúng góc, hàng rau và quán nước vỉa hè, rồi phở Đăng ở dãy mái tôn đỏ bên phải (nhìn từ đường vào)
 // Phần dựng cảnh tĩnh chạy ngay khi nạp tệp; phần sống (người ăn, khói, mợ Thương) do taoNgaTu lo
 import*as D from'./main.js'
 import{taoDo}from'./c1_nguoi.js'
 import{gheNhua,banNhua,cocNuoc,voiMuc}from'./do_vat.js'
 import{Khoi,mMin}from'./c3_chung.js'
 // bàn ghế nhựa, cốc nước dựng chi tiết, gộp một khối
-const DOQ=new Khoi(),datQ=(f,x,y,z,xoay=0,cao=1)=>{const q=new Khoi();voiMuc(1,()=>f(q));DOQ.g.push(q.gop().applyMatrix4(new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,xoay,0)),V(1,cao,1))).applyMatrix4(FP))}
+const DOQ=new Khoi(),datQ=(f,x,y,z,xoay=0,cao=1,F=FP)=>{const q=new Khoi();voiMuc(1,()=>f(q));DOQ.g.push(q.gop().applyMatrix4(new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,xoay,0)),V(1,cao,1))).applyMatrix4(F))}
 const{T,PI,V,at,K,add,hot,box,tam,limb,ball,tube,vong,long,lan,led,hat,bien,nguoi,xe,tex,sc,M,DAYDIEN,SHOP,mau1,mergeGeometries}=D
 // bộ ngẫu nhiên riêng, để các phần khác của làng giữ nguyên hình
 let sd=4111;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*R(),pick=a=>a[R()*a.length|0]
-// khung đặt ở lề phải tuyến 2: +x quay ra đường, +z theo chiều s tăng (đông), goc xoay thêm
-const khung=(s,d,goc=0)=>{const[p,t]=at(s);return new T.Matrix4().makeBasis(V(t.z,0,-t.x),V(0,1,0),V(t.x,0,t.z)).setPosition(p.x-t.z*d,0,p.z+t.x*d).multiply(new T.Matrix4().makeRotationY(goc))}
-export const S_PHO=1619.4,D_PHO=10.3,S_TAP=1628.3,D_TAP=9.3,G_TAP=-.47
+// khung đặt ở lề tuyến 2 (d<0 là phía bắc): +x quay ra đường, +z là bên trái khi đứng ngoài đường nhìn vào, goc xoay thêm
+const khung=(s,d,goc=0)=>{const[p,t]=at(s),S=d<0?-1:1;return new T.Matrix4().makeBasis(V(S*t.z,0,-S*t.x),V(0,1,0),V(S*t.x,0,S*t.z)).setPosition(p.x-t.z*d,0,p.z+t.x*d).multiply(new T.Matrix4().makeRotationY(goc))}
+export const S_PHO=1660.5,D_PHO=-10.3,S_TAP=1644.1,D_TAP=-8.2,G_TAP=0
+// khoảng giữa hai quán: cột điện, hàng rau, quán nước
+const FM=khung(1654.4,-9.9)
 export const FP=khung(S_PHO,D_PHO),FT=khung(S_TAP,D_TAP,G_TAP),yawF=F=>{const e=F.elements;return Math.atan2(e[8],e[10])}
 const KHO=27,DTG=0
 // ===== bao bì: 16 ô màu, chỉ chữ chung chung =====
@@ -62,18 +64,21 @@ K(FT,KHO,()=>{const W=6.3,Z=W/2
  box('tron',.62,1.5,.7,-.4,.8,2.65,'#e9ecec');for(let j=0;j<3;j++)for(let i=0;i<5;i++)dat(FT,lonG(.045,.17,12+(i+j)%2),-.05,.4+j*.42,2.4+i*.125);kinh(FT,new T.BoxGeometry(.02,1.36,.62).translate(.02,.82,2.65))
  // mái hiên và biển: ô xanh dương tên quán trên nền xanh lá
  tonNgang(W+.3,0,-.1,3.35,2.15,2.95,0,'#7f8a90');for(const z of[-Z+.05,Z-.05])limb('kim',V(2.1,0,z),V(2.1,2.95,z),.03,.03,'#9aa0a4',6)
- const b=new T.Mesh(new T.PlaneGeometry(W+.2,1.15),new T.MeshStandardMaterial({roughness:.55,side:2,emissive:0xffffff,emissiveIntensity:.16,map:tex(1400,248,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#5fae2e');g.addColorStop(.6,'#86c93a');g.addColorStop(1,'#4f9c2a');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.16)';for(let i=0;i<5;i++){c.beginPath();c.ellipse(760+i*150,h+30,120,150,.5,0,7);c.fill()}
+ const b=new T.Mesh(new T.PlaneGeometry(W+.2,1.15),new T.MeshStandardMaterial({roughness:.55,emissive:0xffffff,emissiveIntensity:.16,map:tex(1400,248,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#5fae2e');g.addColorStop(.6,'#86c93a');g.addColorStop(1,'#4f9c2a');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.16)';for(let i=0;i<5;i++){c.beginPath();c.ellipse(760+i*150,h+30,120,150,.5,0,7);c.fill()}
   c.fillStyle='#173f94';c.fillRect(0,0,690,h);c.strokeStyle='#ffe25a';c.lineWidth=7;c.strokeRect(11,11,668,h-22);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.font='800 66px "Noto Sans",sans-serif';c.fillText('TẠP HÓA',345,66);let f=112;c.fillStyle='#ffe25a';do{c.font=`800 ${f}px "Noto Sans",sans-serif`;f-=2}while(c.measureText('TRANG ĐƯƠNG').width>630);c.fillText('TRANG ĐƯƠNG',345,164)
   c.fillStyle='#fff';c.font='800 62px "Noto Sans",sans-serif';c.fillText('BÁNH KẸO, NƯỚC NGỌT',1048,92,660);c.fillStyle='#fff7b0';c.font='700 50px "Noto Sans",sans-serif';c.fillText('Quà Tết các loại',1048,170,560)})}));b.material.emissiveMap=b.material.map;b.position.set(2.2,3.52,0);b.rotation.y=P2;b.applyMatrix4(FT);sc.add(b)
+ box('kim',.05,1.13,W+.18,2.16,3.52,0,'#5f666a')
+ // mặt hông trông ra nhánh bắc: ô bày hàng dưới mái che, biển thứ hai (tự thêm vì là nhà góc)
+ {const q=Z+.07;add('hang',new T.PlaneGeometry(3.6,1.7).translate(-2.3,1.45,q+.02),'#ffffff',1);for(const x of[-4.2,-.4])box('kim',.1,2.5,.1,x,1.25,q+.04,'#8f9698');box('kim',3.9,.1,.1,-2.3,2.45,q+.04,'#8f9698');box('tron',3.6,.55,.5,-2.3,.28,q+.3,'#8a5a34');for(let i=0;i<14;i++)dat(FT,tuiG(.23,.29,pick([0,1,2,3,4,5,6,7,15]),2),-3.95+i*.255,.72,q+.32,rr(-.2,.2),-.5);{const g=new T.PlaneGeometry(4.3,1.25).rotateX(-P2).rotateX(.3).translate(-2.3,2.72,q+.6);add('ton',g,'#7f8a90')}
+ const b2=new T.Mesh(new T.PlaneGeometry(4.4,.78),b.material);b2.position.set(-2.3,3.42,q+.12);b2.applyMatrix4(FT);sc.add(b2);box('kim',4.45,.82,.08,-2.3,3.42,q+.05,'#5f666a')}
  for(const z of[-2.2,2.2])long(V(2.35,2.8,z),.95);hat(vong(V(2.3,2.95,-Z),V(2.3,2.95,Z),.12),['#ffd34a','#ff5a3a','#58e070'],34,1.7);SHOP.push(V(1.9,2.4,0).applyMatrix4(FT))
  // khách quen: một cô đang chọn hàng, một cháu bé
  nguoi(2.95,-1.75,-P2,{ao:'#e6e2d6',quan:'#2a3350',dai:1,hd:[[-.2,.95,.42],[.2,1.02,.42]]});nguoi(2.95,-1.15,-P2-.3,{k:.62,ao:'#f0b52e',quan:'#35507a',hd:[[-.1,1.25,.4],[.24,.9,.1]]})})
 // xe máy dừng mua, đỗ sát mép đường
-K(khung(1626.6,5.35),KHO,()=>{xe(0,0,0,'#b3242a',{ao:'#4a5a78',mu:'#2f6a8a'});xe(-.15,-2.1,.12,'#23262b',{ao:'#c9b48a',mu:'#c8322a'});nguoi(-.12,-2.75,.1,{ao:'#d86a8a',ngoi:1,y:.3,dai:1,hd:[[-.16,.8,.3],[.16,.8,.3]]})})
+K(khung(1645.2,-5.2),KHO,()=>{xe(0,0,0,'#b3242a',{ao:'#4a5a78',mu:'#2f6a8a'});xe(-.15,-2.1,.12,'#23262b',{ao:'#c9b48a',mu:'#c8322a'});nguoi(-.12,-2.75,.1,{ao:'#d86a8a',ngoi:1,y:.3,dai:1,hd:[[-.16,.8,.3],[.16,.8,.3]]})})
 
-// ===== KHOẢNG GIỮA: cột điện, hàng rau, quán nước vỉa hè (khung của phở, z 3.3..6) =====
-K(FP,KHO,()=>{
- box('via',11,.06,3.4,-.6,.02,4.7,'#d0c8b8');box('ton',.1,3.1,2.9,.15,1.55,4.6,'#a03428');tonNgang(3.2,0,.1,3.15,-4,3.7,4.7,'#4a78a8');box('ton',.1,1.6,3.2,-1.6,4.2,4.7,'#4f7fb4')
+// ===== KHOẢNG GIỮA: cột điện, hàng rau, quán nước vỉa hè (khung FM, z 3.3..6), trước cửa tạp hóa nhỏ và bưu điện =====
+K(FM,KHO,()=>{
  // cột điện to: bê tông, hòm công tơ, dây chằng chịt, cây leo
  const X=3.55,Zc=4.15;limb('cu',V(X,0,Zc),V(X,9,Zc),.27,.17,'#b0aba0',10);limb('cu',V(X-.45,0,Zc+.35),V(X-.42,7.4,Zc+.3),.1,.08,'#a39d90',7);for(const y of[8.6,8.1])box('kim',.1,.1,1.7,X,y,Zc,'#6f6b62');for(const[y,z,x]of[[2.55,.02,.26],[3.2,-.1,.24],[3.85,.05,.22],[4.45,-.05,.2]])box('kim',.26,.5,.44,X+x,y,Zc+z,pick(['#cfd2ce','#c2c6c2','#dadcd6']));box('tron',.02,.78,.5,X+.3,1.72,Zc,'#e9eef2');box('tron',.022,.14,.5,X+.302,2.04,Zc,'#2f6fb8');box('tron',.022,.07,.4,X+.302,1.8,Zc,'#c8322a');box('tron',.022,.07,.4,X+.302,1.62,Zc,'#c8322a');box('tron',.02,.3,.32,X+.29,1.1,Zc+.05,'#3a78c0')
  for(let i=0;i<9;i++){const a=i*.7,P=[];for(let j=0;j<=6;j++)P.push(V(X+.3*Math.cos(a+j*.25),1+j*(1+.08*i),Zc+.3*Math.sin(a+j*.25)));tube('tron',P,.018,'#1c1b1a',10,3)}for(let i=0;i<4;i++)add('tron',new T.TorusGeometry(rr(.25,.42),.018,4,14).rotateY(rr(0,3)).translate(X+.05,rr(4.9,6.6),Zc),'#1c1b1a')
@@ -84,12 +89,12 @@ K(FP,KHO,()=>{
  ro(4.75,4.35,.26,'#2f6fc0',['#3f7d34','#5f9a44','#7ab04a']);ro(4.95,4.95,.22,'#c08a44',['#e88a2a','#f0a040']);ro(4.95,5.5,.24,'#2f6fc0',['#5a9a3a','#8abf5a','#3f7a30']);ro(4.6,6.0,.22,'#c08a44',['#d9e6c0','#a8cf7a']);ro(4.15,6.1,.2,'#d2342a',['#c23a6a','#8a2f5a'])
  limb('tron',V(3.95,.0,5.9),V(3.95,.34,5.9),.13,.15,'#c4312a',10);nguoi(3.5,5.55,P2,{ngoi:1,non:1,ao:'#3f8a6a',quan:'#2a2a34',dai:1,hd:[[-.15,.68,.5],[.18,.72,.52]]});nguoi(5.35,5.35,-P2-.2,{ao:'#7a4a6d',quan:'#2b3040',dai:1,hd:[[-.2,.75,.4],[.26,.8,.2]]})
  // quán nước: tủ kính đỏ, nồi nước, ghế nhựa đỏ
- const TX=1.35,TZ=4.35;box('tron',.62,.75,1.2,TX,.375,TZ,'#c22a22');for(const a of[-1,1])for(const e of[-1,1])box('tron',.05,.95,.05,TX+a*.28,1.22,TZ+e*.57,'#d2342a');box('tron',.66,.08,1.26,TX,1.72,TZ,'#c22a22');box('tron',.58,.02,1.14,TX,1.2,TZ,'#e9dcc0');for(let i=0;i<6;i++)dat(FP,lonG(.04,.15,12+i%2),TX+.08,1.29,TZ-.45+i*.18);for(let i=0;i<5;i++)dat(FP,tuiG(.15,.2,(i*3)%8,2),TX+.12,.88,TZ-.42+i*.21,P2);kinh(FP,new T.BoxGeometry(.6,.94,1.16).translate(TX,1.22,TZ))
+ const TX=1.35,TZ=4.35;box('tron',.62,.75,1.2,TX,.375,TZ,'#c22a22');for(const a of[-1,1])for(const e of[-1,1])box('tron',.05,.95,.05,TX+a*.28,1.22,TZ+e*.57,'#d2342a');box('tron',.66,.08,1.26,TX,1.72,TZ,'#c22a22');box('tron',.58,.02,1.14,TX,1.2,TZ,'#e9dcc0');for(let i=0;i<6;i++)dat(FM,lonG(.04,.15,12+i%2),TX+.08,1.29,TZ-.45+i*.18);for(let i=0;i<5;i++)dat(FM,tuiG(.15,.2,(i*3)%8,2),TX+.12,.88,TZ-.42+i*.21,P2);kinh(FM,new T.BoxGeometry(.6,.94,1.16).translate(TX,1.22,TZ))
  limb('kim',V(2.35,.0,4.95),V(2.35,.3,4.95),.2,.2,'#5a4a40',10);limb('kim',V(2.35,.3,4.95),V(2.35,.66,4.95),.22,.23,'#c9ced0',14);limb('kim',V(2.35,.67,4.95),V(2.35,.72,4.95),.235,.05,'#dde1e2',14)
- for(const[x,z]of[[2.35,3.75],[2.9,5.4],[2.0,5.7]])datQ(q=>gheNhua(q,'#d2241f'),x,0,z,x*3,1.52)
+ for(const[x,z]of[[2.35,3.75],[2.9,5.4],[2.0,5.7]])datQ(q=>gheNhua(q,'#d2241f'),x,0,z,x*3,1.52,FM)
  nguoi(2.3,3.75,.35,{ngoi:1,ao:'#4a6a8a',toc:'#b9b4ac',hd:[[-.14,.66,.36],[.12,.8,.34]]});nguoi(2.0,5.7,2.6,{ngoi:1,ao:'#c98fa8',dai:1})})
 // dây điện từ cột ra hai cột có sẵn
-{const c=V(3.55,0,4.15).applyMatrix4(FP),A=[D.pt(1634,-5.3),D.pt(732,-4.1),D.pt(1601,-5.3)];for(const[j,q]of A.entries())for(let i=0;i<6;i++){const y=i<4?8.55:rr(6,7.4),o=(i-1.5)*.3,P=[];for(let n=0;n<=8;n++){const t=n/8,p=c.clone().lerp(q,t);p.y=y-(j===2?.6:.35)*t-4*t*(1-t)*(.35+i*.06);p.x+=o*.6;p.z+=o*.5;P.push(p)}DAYDIEN.push([KHO,P])}}
+{const c=V(3.55,0,4.15).applyMatrix4(FM),A=[D.pt(1626.4,-5.3),D.pt(732,-4.1),D.pt(1667,-5.3)];for(const[j,q]of A.entries())for(let i=0;i<6;i++){const y=i<4?8.55:rr(6,7.4),o=(i-1.5)*.3,P=[];for(let n=0;n<=8;n++){const t=n/8,p=c.clone().lerp(q,t);p.y=y-(j===2?.6:.35)*t-4*t*(1-t)*(.35+i*.06);p.x+=o*.6;p.z+=o*.5;P.push(p)}DAYDIEN.push([KHO,P])}}
 
 
 // ===== PHỞ ĐĂNG =====
@@ -103,7 +108,7 @@ K(FP,KHO,()=>{const Z=3.1
  for(const s of[-1,1])box('ton',.12,3.1,.5,.02,1.55,s*(Z-.2),'#b23a2c');add('cuon',new T.PlaneGeometry(2*Z-.9,.55).rotateY(P2).translate(.05,2.85,0),'#b9bdbd');box('kim',.34,.3,2*Z-.8,-.05,3.02,0,'#8f9698');box('ton',.1,1.5,2*Z+.2,-.35,3.95,0,'#a83228');tonNgang(2*Z+.4,0,-.2,4.65,-5.3,3.6,0,'#4a78b0')
  for(const z of[-1.7,1.2])box('den',.07,.05,1.2,-1.6,3.1,z,hot('#fff2d8',2));for(const[x,z]of[[1.4,-1.6],[1.4,1.3],[3.5,-.2]]){limb('tron',V(x,2.85,z),V(x,2.42,z),.006,.006,'#222',3);ball('den',V(x,2.36,z),.055,hot('#ffdf9a',2.4),[1,1.2,1],7)}
  // mái tôn đỏ đua ra hè
- tonNgang(2*Z+.5,0,-.1,3.05,4.55,2.6,0,'#b8382c');box('kim',.05,.06,2*Z+.5,4.5,2.57,0,'#7d3a30');for(const z of[-Z,0,Z])limb('kim',V(4.45,0,z===0?1.55:z),V(4.45,2.6,z===0?1.55:z),.03,.03,'#8d9498',6);for(const x of[1.4,3])box('kim',.04,.05,2*Z+.4,x,2.9-.1*x,0,'#7d3a30')
+ tonNgang(2*Z+.5,0,-.1,3.05,4.55,2.6,0,'#b8382c');box('kim',.05,.06,2*Z+.5,4.5,2.57,0,'#7d3a30');for(const z of[-Z,Z])limb('kim',V(4.45,0,z),V(4.45,2.6,z),.03,.03,'#8d9498',6);for(const x of[1.4,3])box('kim',.04,.05,2*Z+.4,x,2.9-.1*x,0,'#7d3a30')
  {const m=bien(4.62,3.08,-.35,4.7,.86,1,'PHỞ ĐĂNG','#c3161c','#ffe25a','TÁI - CHÍN - NẠM').material;m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.22}for(const z of[-2.8,2.75])long(V(4.7,2.45,z),.95);hat(vong(V(4.6,2.62,-Z),V(4.6,2.62,Z),.1),['#ffd34a','#ffb52e'],36,1.7);SHOP.push(V(2.6,2.3,-.4).applyMatrix4(FP),V(-1.8,2.6,0).applyMatrix4(FP))
  // quầy xanh dương, tủ kính treo thịt, thớt, nồi nước dùng
  box('tron',.72,.86,1.25,3.45,.43,2.5,'#2f62b0');box('kim',.8,.04,1.33,3.45,.88,2.5,'#c9ced0');for(const a of[-1,1])for(const e of[-1,1])box('tron',.035,.82,.035,3.62+a*.17,1.31,2.62+e*.42,'#c22a22');box('tron',.42,.06,.92,3.62,1.74,2.62,'#c22a22');limb('kim',V(3.62,1.62,2.2),V(3.62,1.62,3.04),.012,.012,'#aab0b2',5);kinh(FP,new T.BoxGeometry(.36,.8,.86).translate(3.62,1.31,2.62))
@@ -126,7 +131,7 @@ K(FP,KHO,()=>{const Z=3.1
 
 // ===== phần sống: người ăn, người bưng, khói, mợ Thương, chủ quán =====
 export const taoNgaTu=k=>{let N=null,cu='',hen=0,goi=0,vayT=3
-const tamG=V(0,0,0).applyMatrix4(khung(1624,7)),dungCuc=()=>{const o=taoDo(k),{cam}=k,nhom=new T.Group();k.sc.add(nhom)
+const tamG=V(0,0,0).applyMatrix4(khung(1652,-7)),dungCuc=()=>{const o=taoDo(k),{cam}=k,nhom=new T.Group();k.sc.add(nhom)
  // --- người ăn: một khuôn nam, một khuôn nữ, áo đổi màu từng người, cúi và gắp trong bộ đổ bóng
  const mAn=new T.MeshStandardMaterial({vertexColors:true,roughness:.85});mAn.onBeforeCompile=s=>{s.uniforms.gio=k.gioU;s.vertexShader='uniform float gio;attribute float kh;attribute float aoM;\n'+s.vertexShader.replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\n if(aoM>.5)vColor.xyz*=instanceColor.xyz;\n#endif').replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
   float hs=fract(sin(instanceMatrix[3].x*12.9+instanceMatrix[3].z*78.2)*4375.5);float tt=gio*(1.1+hs*.5)+hs*40.;float gap=smoothstep(-.2,.8,sin(tt));float noiC=step(.72,hs);float ng=mix(.40+.10*sin(tt+1.),.08+.05*sin(gio*.9+hs*9.),noiC);float cg=cos(ng),sg=sin(ng);bool tren=position.y>.56&&position.z<.34||kh>2.5;if(tren)objectNormal.yz=vec2(objectNormal.y*cg-objectNormal.z*sg,objectNormal.y*sg+objectNormal.z*cg);`).replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -137,7 +142,7 @@ const tamG=V(0,0,0).applyMatrix4(khung(1624,7)),dungCuc=()=>{const o=taoDo(k),{c
  // --- hai người bưng bát, đi dọc lối giữa
  const gB=mergeGeometries(mau1(()=>{nguoi(0,0,0,{ao:'#c8322a',quan:'#262b38',tay:1,hd:[[-.17,1.02,.36],[.17,1.02,.36]]});box('tron',.42,.02,.3,0,1.06,.42,'#8a5a34');for(const x of[-.1,.1]){limb('tron',V(x,1.07,.42),V(x,1.13,.42),.045,.085,'#f4f4ee',10);limb('tron',V(x,1.122,.42),V(x,1.127,.42),.078,.078,'#c99a56',9)}})),pB=new T.InstancedBufferAttribute(new Float32Array(2),1),mB=new T.InstancedMesh(gB,k.mDi,2);gB.setAttribute('pha',pB);mB.frustumCulled=false;mB.receiveShadow=true;nhom.add(mB);const di=[{u:0,h:1,d:0,v:.95},{u:5.5,h:-1,d:1.2,v:.85}]
  // --- khói: nồi, các bát, siêu nước
- const ng=[[3.3,1.02,1.73,.2,1.3,26],[1.9,.8,2.75,.14,.9,8],[2.35,.75,4.95,.1,.7,7],...NGOI.map(([x,z])=>[x,.64,z,.05,.34,1])],sl=ng.reduce((a,q)=>a+q[5],0),P=new Float32Array(sl*3),A=new Float32Array(sl*3);let n=0;for(const[x,y,z,r,h,c]of ng)for(let i=0;i<c;i++){const p=V(x+rr(-r,r),y,z+rr(-r,r)).applyMatrix4(FP);P.set([p.x,p.y,p.z],n*3);A.set([R(),h,c>1?rr(.35,.6)*Math.min(1,h):.17],n*3);n++}
+ const ng=[[3.3,1.02,1.73,.2,1.3,26],[1.9,.8,2.75,.14,.9,8],[2.35,.75,4.95,.1,.7,7,FM],...NGOI.map(([x,z])=>[x,.64,z,.05,.34,1])],sl=ng.reduce((a,q)=>a+q[5],0),P=new Float32Array(sl*3),A=new Float32Array(sl*3);let n=0;for(const[x,y,z,r,h,c,F]of ng)for(let i=0;i<c;i++){const p=V(x+rr(-r,r),y,z+rr(-r,r)).applyMatrix4(F||FP);P.set([p.x,p.y,p.z],n*3);A.set([R(),h,c>1?rr(.35,.6)*Math.min(1,h):.17],n*3);n++}
  const kg=new T.BufferGeometry();kg.setAttribute('position',new T.BufferAttribute(P,3));kg.setAttribute('a',new T.BufferAttribute(A,3));const mK=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{gio:k.gioU,tl:{value:400},sg:{value:1}},vertexShader:'attribute vec3 a;uniform float gio,tl;varying float v;void main(){float t=fract(a.x+gio*(.22+.12*a.x));vec3 p=position;p.y+=t*a.y;p.x+=sin(gio*.9+a.x*30.)*.12*t*a.y+t*.12*a.y;p.z+=cos(gio*.7+a.x*50.)*.1*t*a.y;v=sin(3.14*t)*(1.-t*.4);vec4 q=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(a.z*(.5+t)*tl/max(.4,-q.z),260.);}',fragmentShader:'uniform float sg;varying float v;void main(){float r=length(gl_PointCoord*2.-1.);float g=max(0.,1.-r);gl_FragColor=vec4(vec3(sg),g*g*.34*v);}'}),khoi=new T.Points(kg,mK);khoi.computeBoundingSphere?.();khoi.frustumCulled=false;khoi.renderOrder=6;nhom.add(khoi)
  // --- người có khuôn mặt
  const dung=(p,F,x,z,ry)=>{p.goc.position.copy(V(x,.06,z).applyMatrix4(F));p.ry0=ry+yawF(F);p.goc.rotation.y=p.ry0;p.ryN=null;nhom.add(p.goc);return p}

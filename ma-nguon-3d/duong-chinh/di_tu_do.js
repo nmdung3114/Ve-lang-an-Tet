@@ -1,12 +1,13 @@
 // Đi tự do theo toạ độ thế giới (x,z): lưới chiếm chỗ dựng một lần lúc nạp, va chạm trượt dọc tường,
 // độ cao chân trên cầu, suy ra (s,d) của tuyến gần nhất, và mấy cánh cổng sắt tự mở khi lại gần.
-import { NEN, NUOC, CHAN, KHONG_CHAN } from './dang_ky.js'
+import { NEN, NUOC, CHAN, KHONG_CHAN, DI_XA } from './dang_ky.js'
 import { LOI } from './cau_noi.js'
 import * as CL from './cuoi_lang_so.js'
+import { trongCon } from './con_chua_so.js'
 
 const O = .25            // cỡ ô (m)
 const KH = 64            // số ô một cạnh mảnh, mảnh 16 m
-const X0 = -768, Z0 = -640, NX = 136, NZ = 88
+const X0 = -768, Z0 = -768, NX = 136, NZ = 96
 const TUONG = 1, NUOC_ = 2, CAO = 4 // vật chặn người; nước; tường cao chặn máy quay
 const BK = .38           // bán kính người, tính tới tâm ô
 const XA_NHAT = 95       // đi xa đường làng nhất bấy nhiêu mét
@@ -171,7 +172,7 @@ const CONG = []
 const khungL = (s, k) => { const [p, t] = at(s); return new T.Matrix4().makeBasis(V(-t.z * k, 0, t.x * k), V(0, 1, 0), V(-t.x * k, 0, -t.z * k)).setPosition(p.x, 0, p.z) }
 const lapCong = B => {
   const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .3, side: 2 }); mat.color.setScalar(1)
-  for (const [s, k, x, z, r] of [[101, 1, -6.2, 0, 2.02], [477, 1, -6.4, 0, 2.02 * 1.08], [253, 1, -5, 0, 1.4], [599, 1, -5.1, 0, 1.6], [1153, -1, -20, 0, 3], [2081, -1, -6.6, 0, 1.35]]) {
+  for (const [s, k, x, z, r] of [[101, 1, -6.2, 0, 2.02], [477, 1, -6.4, 0, 2.02 * 1.08], [253, 1, -5, 0, 1.4], [599, 1, -5.1, 0, 1.6], [2081, -1, -6.6, 0, 1.5]]) {
     const F = khungL(s, k), N = F.clone().invert(), hai = [[], []], g = V(x, 0, z).applyMatrix4(F)
     for (const [kk, l] of B) {
       if (!kk.startsWith('kim|')) continue
@@ -228,7 +229,7 @@ const dung = (B, I) => {
   for (const n of tatCaNen()) for (let z = Math.floor((n.z0 - Z0) / 16); z <= (n.z1 - Z0) / 16; z++) for (let x = Math.floor((n.x0 - X0) / 16); x <= (n.x1 - X0) / 16; x++) CO_SAN.add(z * NX + x)
   lapCong(B); donNgo(B)
   for (const [k, l] of B) {
-    if (k.startsWith('den|') || k.startsWith('nuoc|') || k.startsWith('nhua|')) continue
+    if (k.startsWith('den|') || k.startsWith('nuoc|') || k.startsWith('nhua|') || k.includes('|v')) continue // '|v': vỏ nhìn xa của khu dựng sau
     for (const g of l) quetMang(g.attributes.position.array)
   }
   for (const m of sc.children) if (m.isMesh) quetHinh(m)
@@ -282,7 +283,7 @@ const suy = (x, z, k0) => {
 const DONG = [] // chỗ chặn lúc có lúc không: {x,z,r,khi()}
 const CAM = []  // vùng cấm vào khai bằng hàm (x,z)->bool
 // quanh ao vuông cuối làng: đất đã dựng đủ bốn bờ nên không tính khoảng cách tới đường
-const quanhAo = (x, z) => { const [a, b] = CL.nguoc(x, z); return a > -24 && a < 146 && b > -16 && b < 104 }
+const quanhAo = (x, z) => { const [a, b] = CL.nguoc(x, z); return a > -24 && a < 146 && b > -16 && b < 104 || trongCon(x, z) }
 // hai đầu cầu tre: đứng lệch mà đi về phía cầu thì hút nhẹ vào giữa lối; h là hướng đi vào cầu
 const DAU_CAU = [[CL.q(CL.CAU.a, CL.CAU.b0), CL.E.E2], [CL.q(CL.CAU.a, CL.CAU.b1), CL.E.E2.map(v => -v)]]
 const hutCau = (vx, vz) => {
@@ -297,7 +298,7 @@ const hutCau = (vx, vz) => {
   return [vx, vz]
 }
 // trong phạm vi có mặt đất: đất làng, đất Phố Mới, và quanh tuyến 5
-const coDat = (x, z) => x > -634 && x < 426 && z > -640 && z < 426 || x > 400 && x < 1310 && z > -485 && z < 376 || quanhAo(x, z) || GH.length > 4 && suy(x, z, 4).kc < 60
+const coDat = (x, z) => x > -634 && x < 426 && z > -752 && z < 426 || x > 400 && x < 1310 && z > -485 && z < 376 || quanhAo(x, z) || DI_XA.some(v => x > v.x0 && x < v.x1 && z > v.z0 && z < v.z1) || GH.length > 4 && suy(x, z, 4).kc < 60
 // đứng được ở (x,z) không, y là độ cao chân hiện tại
 const trong = (x, z, y = 0) => {
   const i0 = Math.floor((x - BK - X0) / O), i1 = Math.floor((x + BK - X0) / O), j0 = Math.floor((z - BK - Z0) / O), j1 = Math.floor((z + BK - Z0) / O)
@@ -373,7 +374,7 @@ const di = (dt, vx, vz) => {
         const k = b * Math.cos(g), x = S.x + k * Math.cos(w + e * g), z = S.z + k * Math.sin(w + e * g)
         if (!trong(x, z, S.y)) continue
         // ra tới rìa vùng đã dựng thì không đi xa thêm
-        if (S.kc > XA_NHAT && !quanhAo(x, z)) { const p = suy(x, z, tuyen(c.s())); if (p.kc > S.kc) continue }
+        if (S.kc > XA_NHAT && !quanhAo(x, z) && !DI_XA.some(v => x > v.x0 && x < v.x1 && z > v.z0 && z < v.z1)) { const p = suy(x, z, tuyen(c.s())); if (p.kc > S.kc) continue }
         if (g && e !== S.ben && quanh(w)) continue
         S.x = x; S.z = z; xa += k; if (g) S.ben = e; di2 = true; break
       }

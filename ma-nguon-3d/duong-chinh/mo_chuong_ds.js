@@ -5,8 +5,10 @@
 //   xong: k => {} việc làm thêm sau khi bấm Bắt đầu
 // Vị trí lấy từ mã từng chương; đổi chỗ trò nào thì sửa số ở đây.
 import * as D from './main.js'
+import { SQ } from './canh3.js'
 import { P as SAN } from './san_bong.js'
 import { DU, td } from './du_tre.js'
+import { FP, FT } from './nga_tu.js'
 
 import { q as khungAo, E as EA } from './cuoi_lang_so.js'
 const { V, pt } = D
@@ -16,8 +18,8 @@ const con = (x, y, z) => V(-355 - .70711 * x - .70711 * z, y + .36, 272 + .70711
 const den = (x, y, z) => V(x, y, z).applyMatrix4(window.MDEN)                                // Đền Đông, x dương ra trước cổng
 const pmoi = (x, y, z) => V(549.88 + .3506 * x + .9365 * z, y, -64.84 - .9365 * x + .3506 * z) // quán Phố Mới, x dương ra đường
 const chua = (x, y, z) => V(124.24 + .9852 * x - .1715 * z, y, -198.22 + .1715 * x + .9852 * z) // chùa Gạo, x dương ra đường
-const pho = (x, y, z) => V(111.02 + .49 * x + .8717 * z, y, -264.68 - .8717 * x + .49 * z)   // phở Đăng
-const tap = (x, y, z) => V(119.39 + .8241 * x + .5665 * z, y, -261.14 - .5665 * x + .8241 * z) // tạp hóa Trang Đương
+const pho = (x, y, z) => V(x, y, z).applyMatrix4(FP) // phở Đăng, x dương ra đường
+const tap = (x, y, z) => V(x, y, z).applyMatrix4(FT) // tạp hóa Trang Đương, x dương ra đường
 const ao = (a, b, y) => { const [x, z] = khungAo(a, b); return V(x, y, z) }                    // ao vuông cuối làng, b dương ra giữa ao
 
 // cầu kiều ở ao vuông, cùng khung với c7_cau.js: u từ bờ ra ngoài, l ngang cầu
@@ -50,6 +52,17 @@ export const CHUONG = {
       { giay: 3.4, nhip: .8, sd: [4046, -4], canh: nac(k, 1), p: [ao(43.2, 6.2, 1.0), ao(40.9, 3.4, .55)], n: [ao(38, -.8, .5), ao(38.4, -.5, .5)], ten: 'Mặt ao', viec: 'Diếc, rô, chép, trê, quả: mỗi loài một góc' },
     ],
   },
+  17: {
+    ten: 'Chợ Viềng', khi: 'Đêm mùng 7 rạng mùng 8 tháng Giêng',
+    chuyen: 'Chợ mỗi năm họp một đêm. Bạn với Hoàng chạy xe từ làng ra, mua cây giống, thịt bò và một món nhỏ lấy may đầu năm.',
+    cach: ['Đẩy cần để chạy xe, gạt ngang để lách. Xe trước chậm thì bóp còi.', 'Vào chợ đi bộ tự do, tới gần quầy là hiện nút xem hàng. Trả bằng xu trong ví, hết xu vẫn có quà mang về.', 'Mua xong ra bãi, buộc cây sau yên rồi chạy về.'],
+    canh: k => { const thu = n => () => k.chuongNay().thu(n); return [
+      { giay: 3.2, nhip: 1, canh: thu('duong'), p: [V(1096, 3.4, 590), V(1088, 2.2, 594)], n: [V(1060, 1.6, 596), V(1050, 2, 597)], ten: 'Đường ra chợ', viec: 'Chạy xe theo Hoàng, càng gần chợ càng đông' },
+      { giay: 3.2, tha: 1, nhip: 1, canh: thu('cho'), p: [V(890, 3.4, 580.4), V(871, 2.35, 580.7)], n: [V(866, 3.2, 580), V(850, 2.3, 579.7)], ten: 'Phố hàng', viec: 'Đồ mây tre, dao kéo, bê thui, kẹo lạc' },
+      { giay: 2.8, tha: 1, nhip: 1, canh: thu('cay'), p: [V(839.4, 2.1, 577), V(840, 1.7, 572.6)], n: [V(843.4, 1, 566), V(843.4, .9, 562)], ten: 'Vườn cây giống', viec: 'Chọn một cây mang về' },
+      { giay: 3, tha: 1, nhip: 1, canh: thu('xua'), p: [V(808.7, 2, 587), V(808.3, 1.35, 592)], n: [V(806.6, .5, 599), V(805.6, .5, 603)], ten: 'Ngõ đồ xưa', viec: 'Đồ đồng, đồ cũ bày dưới đèn dầu' },
+    ] },
+  },
   1: {
     ten: 'Về làng', khi: 'Sáng 28 Tết, đường Chợ Gạo',
     chuyen: 'Xe khách thả bạn ở đầu đường. Đi bộ vào làng, gặp lại người quen sau một năm xa.',
@@ -59,7 +72,7 @@ export const CHUONG = {
       { giay: 3, sd: [1150, 0], nhip: 1, p: [pt(1189, 1.6, 2.6), pt(1196.5, .4, 1.9)], n: [pt(1206, -3, 1.2), pt(1201, -3.1, 1.15)], ten: 'Đồng lúa đầu làng', viec: 'Hỏi thăm bà gánh rau' },
       { giay: 3, sd: [1484, 0], nhip: 1, p: [pt(1483, -1, 3), pt(1489.4, 1.4, 1.9)], n: [pt(1495, 6, 1.6), pt(1494, 5.2, .9)], ten: 'Trước Đền Đông', viec: 'Xem trẻ con đá cầu' },
       { giay: 3, sd: [1560, 0], nhip: 1, p: [pt(1559.5, 1.6, 2.4), pt(1565.4, -.8, 1.75)], n: [pt(1568, -4.6, 1.2), pt(1567, -4.9, .95)], ten: 'Hàng nước', viec: 'Ngồi uống chén chè, nghe chuyện làng' },
-      { giay: 3.2, sd: [1612, -1], nhip: 1, p: [pt(1611, -2, 3.4), pt(1625, -2.4, 3)], n: [pt(724, 0, 4.6), pt(720, 0, 4.4)], ten: 'Ngã tư chợ Gạo', viec: 'Qua cổng chào là tới chợ' },
+      { giay: 3.2, sd: [1612, -1], nhip: 1, p: [pt(1622, -3, 3.4), pt(1633, -3.4, 3)], n: [pt(724, 0, 4.6), pt(720, 0, 4.4)], ten: 'Ngã tư chợ Gạo', viec: 'Qua cổng chào là tới chợ' },
     ],
   },
   2: {
@@ -153,7 +166,7 @@ export const CHUONG = {
     chuyen: 'Hẹn bạn cũ ra quán uống nước, chuyện trò, hát một bài rồi đi dạo ra cầu.',
     cach: ['Đi tới quán, gặp bạn trước cửa. Gọi nước ở quầy, lên sân tầng hai ngồi.', 'Đoán xu: nhìn theo cái cốc có đồng xu rồi chọn.', 'Karaoke: chữ chạy tới vạch thì bấm nút bên đó.'],
     canh: k => { const thu = n => () => { k.chuongNay().thu(n) }; return [
-      { giay: 2.7, nhip: 1, sd: [3362, 0], p: [pmoi(11, 3, -7.4), pmoi(8.6, 2.3, -4.4)], n: [pmoi(0, 3.6, 0), pmoi(0, 3, 0)], ten: 'Trước quán Phố Mới', viec: 'Bạn bè đợi ngoài cửa' },
+      { giay: 2.7, nhip: 1, sd: [SQ, 0], p: [pmoi(11, 3, -7.4), pmoi(8.6, 2.3, -4.4)], n: [pmoi(0, 3.6, 0), pmoi(0, 3, 0)], ten: 'Trước quán Phố Mới', viec: 'Bạn bè đợi ngoài cửa' },
       { giay: 2.1, tha: 1, nhip: 1, canh: thu('quay'), p: [V(546.8, 1.9, -58.4), V(547.8, 1.7, -57.8)], n: [V(550.9, 1.4, -56.7), V(550.8, 1.4, -56.8)], ten: 'Quầy nước', viec: 'Gọi trà sữa, cà phê, chè nóng' },
       { giay: 2.4, tha: 1, nhip: 1, canh: thu('ban'), p: [V(551.4, 6.4, -63.6), V(550, 5.4, -58.4)], n: [V(549.4, 4.2, -59.2), V(550, 4.3, -60)], ten: 'Bàn trên sân tầng hai', viec: 'Uống nước, chuyện trò, đoán xu' },
       { giay: 2.2, tha: 1, nhip: 1, p: [V(549.2, 5.8, -54.6), V(548.2, 5.5, -53.6)], n: [V(545.2, 5.3, -52.4), V(545.2, 5.35, -52.4)], ten: 'Karaoke', viec: 'Hát theo chữ chạy' },
@@ -196,8 +209,8 @@ p: [() => ban(0, 17, 21), () => ban(0, 13.4, 16.6)], n: [() => ban(0, 0, 3), () 
     chuyen: 'Quán quen, sáng tối đều đông. Vào làm một bát nóng.',
     cach: ['Gọi món ở quầy, tìm chỗ ngồi.', 'Vắt chanh, thêm ớt, thả rau rồi mới ăn.', 'Hai nút: “Húp nước” và “Gắp một đũa”. Ăn xong trả bằng xu trong ví.'],
     canh: () => [
-      { giay: 2.8, nhip: 1, sd: [1614, 1], p: [V(112.6, 3, -276.4), V(114.6, 2.4, -272.8)], n: [V(113, 2.8, -268.6), V(113, 2.6, -268.4)], ten: 'Quán phở Đăng', viec: 'Vào quán, gọi một bát' },
-      { giay: 2.8, nhip: 1, p: [V(115.4, 1.95, -269.4), V(115, 1.7, -268.5)], n: [V(114.1, 1.2, -266.3), V(114.1, 1.2, -266.2)], ten: 'Quầy phở', viec: 'Chọn tái, chín hay nạm, thêm quẩy' },
+      { giay: 2.8, nhip: 1, sd: [1660.5, -1], p: [pho(10.99, 3, -4.37), pho(8.83, 2.4, -0.86)], n: [pho(4.39, 2.8, -0.19), pho(4.21, 2.6, -0.10)], ten: 'Quán phở Đăng', viec: 'Vào quán, gọi một bát' },
+      { giay: 2.8, nhip: 1, p: [pho(6.26, 1.95, 1.51), pho(5.28, 1.7, 1.60)], n: [pho(2.92, 1.2, 1.89), pho(2.83, 1.2, 1.94)], ten: 'Quầy phở', viec: 'Chọn tái, chín hay nạm, thêm quẩy' },
     ],
   },
   13: {
@@ -205,8 +218,8 @@ p: [() => ban(0, 17, 21), () => ban(0, 13.4, 16.6)], n: [() => ban(0, 0, 3), () 
     chuyen: 'Mợ Thương bán hàng, vui tính nhất chợ. Ghé mua quà vặt, buôn dăm câu chuyện.',
     cach: ['Chọn “Mua quà vặt” hoặc “Buôn chuyện với mợ”.', 'Mua xong bóc ra ăn luôn hay bỏ vào túi đều được. Trả bằng xu trong ví.'],
     canh: () => [
-      { giay: 2.8, nhip: 1, sd: [1628, .6], p: [V(127.4, 2.6, -268), V(125, 2.2, -265.6)], n: [V(121, 2.9, -262.2), V(120.6, 2.4, -261.8)], ten: 'Tạp hóa Trang Đương', viec: 'Hàng bày tràn ra hè' },
-      { giay: 2.8, nhip: 1, p: [V(122.8, 1.9, -263.2), V(122, 1.65, -262.7)], n: [V(120.2, 1.35, -261.6), V(120.2, 1.35, -261.6)], ten: 'Mợ Thương', viec: 'Mua quà vặt, buôn chuyện' },
+      { giay: 2.8, nhip: 1, sd: [1644, -.6], p: [tap(10.49, 2.6, -1.12), tap(7.15, 2.2, -0.50)], n: [tap(1.93, 2.9, 0.04), tap(1.37, 2.4, 0.14)], ten: 'Tạp hóa Trang Đương', viec: 'Hàng bày tràn ra hè' },
+      { giay: 2.8, nhip: 1, p: [tap(3.98, 1.9, 0.23), tap(3.03, 1.65, 0.19)], n: [tap(0.93, 1.35, 0.08), tap(0.93, 1.35, 0.08)], ten: 'Mợ Thương', viec: 'Mua quà vặt, buôn chuyện' },
     ],
   },
   14: {

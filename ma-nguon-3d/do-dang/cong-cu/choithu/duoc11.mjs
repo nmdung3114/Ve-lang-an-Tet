@@ -1,0 +1,2 @@
+// Chương 11 góc nhìn 3: đuốc phải ở trong tay phải khi đứng, đi, quay
+export default async g => { await g.js('L.GN.dat(3)'); await g.mo(11); await g.cho(2.5); await g.chup('d11_0'); const v = await g.js('const P=L.AT(704,0);return[P.x,P.z]'); await g.toi(v[0], v[1], .6, 3); await g.chup('d11_1'); await g.vuot(600, 200, 420, 200); await g.cho(.5); await g.chup('d11_2'); await g.vuot(420, 200, 640, 200);await g.vuot(420, 200, 640, 200); await g.cho(.5); await g.chup('d11_3'); await g.js('L.GN.dat(1)'); await g.cho(1); await g.chup('d11_4') }

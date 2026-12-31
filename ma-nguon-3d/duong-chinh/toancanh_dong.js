@@ -17,7 +17,7 @@ export const taoDong = (L, DT) => {
   // ----- xe máy, ô tô, người trên các tuyến đường
   const DG = [...L.tuyen, L.vanhDai].map(lamDuong), NG = []
   const them = (t, n, k) => { for (let i = 0; i < n; i++) NG.push({ t, k, s: r() * DG[t].dai, h: i % 2 ? 1 : -1, d: k === 'nguoi' ? rr(.8, 3) : k === 'oto' ? 2.3 : rr(.7, 1.8), v: k === 'nguoi' ? rr(.8, 1.3) : k === 'oto' ? rr(9, 14) : rr(4, 8), c: r() }) }
-  them(0, DT ? 60 : 90, 'nguoi'); them(1, 26, 'nguoi'); them(0, 7, 'xe'); them(1, 16, 'xe'); them(2, 3, 'xe'); them(3, 12, 'xe'); them(4, 4, 'xe'); them(5, 9, 'oto'); them(3, 2, 'oto')
+  them(0, DT ? 60 : 90, 'nguoi'); them(1, 26, 'nguoi'); them(0, 7, 'xe'); them(1, 16, 'xe'); them(2, 3, 'xe'); them(3, 12, 'xe'); them(4, 4, 'xe'); them(8, 9, 'oto'); them(3, 2, 'oto'); them(5, 11, 'xe'); them(5, 12, 'nguoi'); them(6, 7, 'xe'); them(6, 3, 'oto'); them(7, 5, 'xe')
   const gop = D.mergeGeometries, HINH = { nguoi: gop([hop(.5, .95, .34, 0, 1, 0, '#ffffff'), hop(.4, .6, .3, 0, .3, 0, '#2b2f3a'), hop(.28, .3, .28, 0, 1.64, 0, '#4a3626')]), xe: gop([hop(.42, .6, 1.8, 0, .5, 0, '#c9c9cc'), hop(.5, .8, .5, 0, 1.2, -.1, '#ffffff'), hop(.34, .34, .34, 0, 1.75, -.05, '#e8e4da')]), oto: gop([hop(1.8, .9, 4.3, 0, .75, 0, '#ffffff'), hop(1.6, .65, 2.3, 0, 1.5, -.2, '#3a444c')]) }
   const MAU = ['#d13a34', '#e8e2d4', '#2f5fa0', '#e8b83a', '#3a3f48', '#7a4a6d', '#3f8a6a', '#d86a9a'].map(x => new T.Color(x)), IM = {}
   for (const k in HINH) { const l = NG.filter(n => n.k === k), m = IM[k] = new T.InstancedMesh(HINH[k], vl, l.length); m.ds = l; l.forEach((n, i) => m.setColorAt(i, MAU[n.c * 8 | 0])); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; G.add(m) }

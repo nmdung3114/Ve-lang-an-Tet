@@ -9,6 +9,8 @@ import { dungToanCanh } from './toancanh_dung.js'
 import { taoDong } from './toancanh_dong.js'
 import { U } from './toancanh_nen.js'
 import * as SO from './toancanh_so.js'
+import { KHO } from './toancanh_gom.js'
+import { sapHien, catNgay, theoAnh, giuGan } from './bo_nho.js'
 const { T, PI, V, pt, px, rr } = D
 
 const CSS = `#nhan{z-index:1}#nhan div.dd{pointer-events:none;padding:7px 9px 0;font:600 clamp(12.5px,1.6vh + 6.5px,17px)/1.15 "Noto Serif",Georgia,serif;color:#fff3d4;transition:opacity .22s}#nhan div.dd.an{opacity:0}#nhan div.dd::after{height:var(--c,14px);margin-top:3px;position:relative;left:var(--l,0px)}#nhan div.dd.chon{color:#ffd36a}`
@@ -24,18 +26,18 @@ export const taoToanCanh = c => {
   document.head.append(Object.assign(document.createElement('style'), { textContent: CSS }))
 
   // ----- địa danh: chỗ đứng lấy từ cảnh thật; r, ph, th là khoảng cách và góc khi bay tới
-  const den = V(-6, 0, 0).applyMatrix4(window.MDEN), W = q => { const [x, z] = SO.VE(q); return V(x, 0, z) }
+  const den = V(-6, 0, 0).applyMatrix4(window.MDEN), CHO = SO.MOI.NOI_MOI[0][1]
   const NOI = [
     ['Đền Đông', den, 11, 10, 120], ['Đền Tây', pt(101, -14), 10, 10, 115], ['Chùa Gạo', pt(672, -27), 19, 9.9, 130], ['Đám Hát', pt(477, -9), 10, 9, 135], ['Đảo đu', DU.clone(), 8, 9, 130], ['Nghĩa trang liệt sĩ', PN(0, 0, 34), 12, 8, 140],
-    ['Phố Mới', pt(P4.SQ, 12.5), 11, 8, 150], ['Chợ Gạo', W([912, 176]), 8, 8, 165], ['Sân bóng', PS(38, 0, 4), 9, 7, 150], ['Cuối làng', pt(4014, 0), 6, 6, 150], ['Ngã tư chợ', pt(1634, 0), 9, 6, 125], ['Ủy ban', pt(1348, -27), 11, 5, 135],
-    ['Trường cấp 1', pt(2066, 26), 11, 4, 130], ['Trường cấp 3', pt(1140, 22), 11, 5, 150], ['Cầu Gạo', pt(P4.SC, 0), 6, 5, 145], ['Nghĩa trang Quả Linh', pt(P4.SM, 52), 5, 3, 165], ['Cồn Chùa', W([388, 738]), 4, 3, 170]
+    ['Phố Mới', pt(P4.SQ, 12.5), 11, 8, 150], ['Sân bóng', PS(38, 0, 4), 9, 7, 150], ['Cuối làng', pt(4014, 0), 6, 6, 150], ['Ngã tư chợ', pt(1634, 0), 9, 6, 125], ['Ủy ban', pt(1348, -27), 11, 5, 135],
+    ['Trường cấp 1', pt(2066, 26), 11, 4, 130], ['Trường cấp 3', pt(1140, 22), 11, 5, 150], ['Cầu Gạo', pt(P4.SC, 0), 6, 5, 145], ['Nghĩa trang Quả Linh', pt(P4.SM, 52), 5, 3, 165], ['Cồn Chùa', SO.MOI.CHO_CON, 4, 5, 170], ...SO.MOI.NOI_MOI
   ]
   // chỗ hắt sáng ban đêm: sân đền, sân bóng, quán... [x, y, z, bán kính, độ sáng, màu hắt, màu điểm sáng]
   const sang = () => {
     const l = [], t = (p, r, s, a, b) => l.push([p.x, p.y || 0, p.z, r, s, a, b])
     t(den, 46, .5, '255,160,80'); t(pt(101, -6), 40, .55, '255,150,70'); t(pt(101, D.RXX), 26, .6, '255,120,70'); t(pt(95, D.RXX), 15, .5, '90,255,110'); t(pt(672, -20), 42, .5, '255,185,100'); t(pt(477, -4), 40, .55, '255,165,85')
     for (const [x, z] of [[12, -19], [64, -19], [12, 19], [64, 19]]) t(PS(x, 13, z), 34, .42, '215,232,255', '#eaf3ff')
-    t(PS(40, 5, 42), 26, .5, '255,120,110'); t(pt(P4.SQ, 6), 28, .7, '255,190,95'); t(pt(1634, 0), 30, .5, '255,190,110'); t(DU, 26, .4, '255,165,80'); t(PN(0, 0, 34), 34, .34, '255,190,120'); t(W([912, 176]), 42, .36, '255,180,100')
+    t(PS(40, 5, 42), 26, .5, '255,120,110'); t(pt(P4.SQ, 6), 28, .7, '255,190,95'); t(pt(1634, 0), 30, .5, '255,190,110'); t(DU, 26, .4, '255,165,80'); t(PN(0, 0, 34), 34, .34, '255,190,120'); t(CHO, 46, .36, '255,180,100')
     return l
   }
   const taoMay = () => { const r = pt(101, D.RXX); return dungToanCanh({ SN: P4.SN, sang: sang(), rong: p => (p.x - r.x) ** 2 + (p.z - r.z) ** 2 < 260 && p.y < 9 }) }
@@ -46,18 +48,22 @@ export const taoToanCanh = c => {
     const t0 = performance.now(); let r
     do r = may.next(); while (!r.done && performance.now() - t0 < ms)
     if (!r.done) return false
-    L = r.value; dong = taoDong(L, DT); L.G.add(dong.G)
+    L = r.value; may = { next: () => ({ done: true, value: L }) }; KHO.clear(); for (const e of L.anh) e.userData = {} // thả các thùng tam giác và canvas nháp
+    dong = taoDong(L, DT); L.G.add(dong.G)
     for (const q of L.DOAN) { const b = new T.Box3(); for (const o of [...q.gon]) b.union(new T.Box3().setFromBufferAttribute(o.geometry.attributes.position)); q.b = b; q.gan = false }
-    nhan = NOI.map(([t, p, y, u, r]) => taoNhan(t, p, y, u, r))
+    nhan = NOI.map(([t, p, y, u, r, g]) => taoNhan(t, p, y, u, r, g))
+    for (const e of L.anh) theoAnh(e, () => bat || dangVao || viec.length > 0)
     chuanBi()
     window.__TC = { L, cam, dat: x => { bay = null; Object.assign(m, x); Object.assign(d, x) } }
     return true
   }
+  // đang ở trên cao thì hình của toàn cảnh nằm yên trên card, đóng lại mới cho nhả
+  const giuCard = x => L.G.traverse(o => { o.userData.giuBoNho = x })
   // tắt các đèn điểm của cảnh đi bộ khi ở trên cao, trả danh sách để bật lại
   const tatDen = () => { const l = []; sc.traverse(o => { if (o.isPointLight && o.visible) { o.visible = false; l.push(o) } }); return l }
   // đưa dần ảnh, lưới và mã vật liệu lên card đồ hoạ để lúc mở không khựng; mỗi việc một lượt
   let viec = [], vlCho = [], dangVao = 0, luot = 0
-  const chuanBi = () => {
+  const chuanBi = lai => {
     const S = new T.Scene(), b = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }), k = new T.PerspectiveCamera(60, 1, .1, 10); S.matrixWorldAutoUpdate = false; S.overrideMaterial = new T.MeshBasicMaterial()
     const ve = f => { const r = ren.getRenderTarget(); ren.setRenderTarget(b); f(); ren.setRenderTarget(r) }, anh = new Set()
     L.G.traverse(o => {
@@ -67,6 +73,7 @@ export const taoToanCanh = c => {
       viec.push(() => { const f = o.frustumCulled, p = S.children; o.frustumCulled = false; S.children = [o]; ve(() => ren.render(S, k)); S.children = p; o.frustumCulled = f })
     })
     for (const e of [...L.anh, ...anh]) viec.push(() => ren.initTexture(e))
+    if (lai) { viec.push(() => b.dispose()); return } // mở lại: mã vật liệu còn đó, chỉ đưa hình và ảnh lên card
     viec.push(() => { const s = nang.castShadow, that = new T.Object3D(), f = () => { ren.compile(L.G, cam, sc); ren.compile(that, cam, sc) }; that.children = L.DOAN.flatMap(q => q.that); nang.castShadow = true; const l = tatDen(); if (DT) f(); else ve(f); nang.castShadow = s; l.forEach(o => { o.visible = true }); b.dispose(); const v = new Set(); L.G.traverse(o => { if (o.material) v.add(o.material) }); vlCho = [...v] })
   }
   // mã vật liệu biên dịch ngầm xong chưa
@@ -80,15 +87,15 @@ export const taoToanCanh = c => {
   window.setTimeout(ranh, 900)
 
   // ----- nhãn
-  const taoNhan = (t, p, y, uu, r) => {
+  const taoNhan = (t, p, y, uu, r, gan = 1e9) => {
     const e = document.createElement('div'); e.className = 'dd an'; e.textContent = t; $('nhan').append(e)
-    const n = { t, e, v: V(p.x, y, p.z), p, r, uu, hien: false }
+    const n = { t, e, v: V(p.x, y, p.z), p, r, uu, gan, hien: false }
     return n
   }
   const q3 = V(0, 0, 0)
   const veNhan = () => {
     const W = innerWidth, H = innerHeight, da = []
-    for (const n of nhan) { q3.copy(n.v).project(cam); n.X = (q3.x + 1) / 2 * W; n.Y = (1 - q3.y) / 2 * H; n.ok = q3.z < 1 && n.X > 20 && n.X < W - 20 && n.Y > 34 && n.Y < H - 40; n.w = n.w || n.e.offsetWidth || n.t.length * 8 + 18; n.h = n.h || (n.e.offsetHeight || 40) - (n.cao || 0) }
+    for (const n of nhan) { q3.copy(n.v).project(cam); n.X = (q3.x + 1) / 2 * W; n.Y = (1 - q3.y) / 2 * H; n.ok = q3.z < 1 && (m.r < n.gan || n === chon) && n.X > 20 && n.X < W - 20 && n.Y > 34 && n.Y < H - 40; n.w = n.w || n.e.offsetWidth || n.t.length * 8 + 18; n.h = n.h || (n.e.offsetHeight || 40) - (n.cao || 0) }
     // xếp theo mức quan trọng, nhãn đang hiện được ưu tiên chút để khỏi nhấp nháy
     for (const n of [...nhan].sort((a, b) => b.uu + (b.hien ? .8 : 0) + (b === chon ? 20 : 0) - a.uu - (a.hien ? .8 : 0) - (a === chon ? 20 : 0))) {
       const w = n.w / 2 - 5
@@ -107,7 +114,7 @@ export const taoToanCanh = c => {
   }
 
   // ----- máy quay
-  const kep = o => { o.r = Math.max(70, Math.min(1300, o.r)); o.ph = Math.max(.14, Math.min(1.4, o.ph)); o.x = Math.max(-620, Math.min(1000, o.x)); o.z = Math.max(-560, Math.min(620, o.z)) }
+  const kep = o => { o.r = Math.max(70, Math.min(1500, o.r)); o.ph = Math.max(.14, Math.min(1.4, o.ph)); o.x = Math.max(-620, Math.min(1330, o.x)); o.z = Math.max(-680, Math.min(620, o.z)) }
   // bỏ qua cú bay đang chạy: dừng ngay tại chỗ, cú lướt mở đầu thì về góc nhìn chính
   const boQua = () => { if (!bay) return; const b = bay; bay = null; if (b.mo) Object.assign(d, GOC); else Object.assign(d, m) }
   const dang = () => { if (bay) { const mo = bay.mo; bay = null; if (!mo) Object.assign(d, m); else Object.assign(d, GOC) } if (chon) { chon.e.classList.remove('chon'); chon = null } }
@@ -159,6 +166,7 @@ export const taoToanCanh = c => {
     const tam = DT ? 175 : 250
     for (const q of L.DOAN) {
       const l = q.b.distanceToPoint(cam.position), g = ngay && m.r < tam * 1.25 && l < (q.gan ? tam * 1.12 : tam)
+      if (!g && ngay && m.r < tam * 2 && l < tam * 1.5 && !(q.sap > performance.now())) { q.sap = performance.now() + 4000; for (const o of q.that) sapHien(o) }
       if (g === q.gan) continue
       q.gan = g; for (const o of q.gon) o.visible = !g; for (const o of q.that) { o.visible = g; if (g) o.layers.mask = 1 }
     }
@@ -172,14 +180,14 @@ export const taoToanCanh = c => {
     vao(xong) {
       if (bat || dangVao) return
       $('man').classList.add('co')
-      const lan = dangVao = ++luot, t0 = performance.now()
+      const lan = dangVao = ++luot, t0 = performance.now(), sap = L ? sapHien(L.G, L.anh) : () => true; let lai = L && !viec.length
       // chưa dựng xong thì dựng nốt từng lượt ngắn sau màn đen
       const tiep = () => {
         if (lan !== dangVao) return
         const t = performance.now()
-        if (!L) dung(45); else while (viec.length && performance.now() - t < 40) viec.shift()()
-        if (!L || viec.length || !maXong() && t - t0 < 6000) { window.setTimeout(tiep, 4); return }
-        dangVao = 0; bat = true; c.luuCanh(); an = []
+        if (lai) { if (sap() || t - t0 > 4000) { lai = false; chuanBi(true) } } else if (!L) dung(45); else while (viec.length && performance.now() - t < 40) viec.shift()()
+        if (!L || lai || viec.length || !maXong() && t - t0 < 6000) { window.setTimeout(tiep, 4); return }
+        giuGan(true); giuCard(true); dangVao = 0; bat = true; c.luuCanh(); an = []
         troi = troi || sc.children.find(o => o.material && o.material.uniforms && o.material.uniforms.am && o.geometry.type === 'SphereGeometry')
         luu = { fog: sc.fog, far: cam.far, fov: cam.fov, near: cam.near, he: null, lop: new Map(), em: Object.fromEntries(Object.keys(SANG).map(k => [k, D.M[k] && D.M[k].emissiveIntensity])), bong: [nang.shadow.mapSize.x, nang.shadow.bias, nang.shadow.normalBias, nang.castShadow, ...['left', 'right', 'top', 'bottom', 'near', 'far'].map(k => nang.shadow.camera[k])] }
         for (const q of L.DOAN) for (const o of q.that) luu.lop.set(o, o.layers.mask)
@@ -189,7 +197,7 @@ export const taoToanCanh = c => {
         Object.assign(m, GOC); Object.assign(d, GOC); chon = null; for (const n of nhan) n.e.classList.remove('chon')
         cam.far = 34000; cam.near = 40; nang.castShadow = true; coBong(2048); doiNgay(!c.dem())
         document.body.classList.add('toancanh'); c.vaoXong(true)
-        if (xong) xong(); else { const a = { x: -40, z: 40, r: 1240, th: GOC.th - .62, ph: .8 }; Object.assign(m, a); bayToi(GOC, 3, 0, true) }
+        if (xong) xong(); else { const a = { x: 170, z: -60, r: 1480, th: GOC.th - .62, ph: .8 }; Object.assign(m, a); bayToi(GOC, 3, 0, true) }
         datBong(); $('man').classList.remove('co')
       }
       window.setTimeout(tiep, 350)
@@ -197,7 +205,7 @@ export const taoToanCanh = c => {
     ra() {
       if (dangVao && !bat) { dangVao = 0; $('man').classList.remove('co') }
       if (!bat) return
-      bat = false; bay = null; L.G.visible = false
+      bat = false; bay = null; L.G.visible = false; giuCard(false); catNgay(L.G); giuGan(false)
       for (const q of L.DOAN) if (q.gan) { q.gan = false; for (const o of q.gon) o.visible = true; for (const o of q.that) o.visible = false }
       for (const [o, k] of luu.lop) o.layers.mask = k
       luu.den.forEach(o => { o.visible = true }); an.forEach(o => { o.visible = true }); tren.forEach(o => { o.visible = true })

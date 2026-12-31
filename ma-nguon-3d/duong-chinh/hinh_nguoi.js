@@ -253,6 +253,12 @@ const COT=[
   [0,.08,.16,.25,.35,.46,.6,.78,1,1.3,1.7,2.2,2.7],
   [0,.05,.1,.145,.19,.24,.3,.365,.435,.51,.6,.7,.82,.96,1.12,1.32,1.55,1.85,2.2,2.55,2.9]]
 
+// hàm độ sâu của lưới mặt; để ngoài dungDau vì nó được nhớ lại, đừng kéo theo cả kho đỉnh
+const doSau=L=>(x,y)=>{x=Math.abs(x);let i=0;while(i<L.length-2&&y<L[i+1][0][1])i++
+      const A=L[i],B=L[i+1],t=kep((A[0][1]-y)/(A[0][1]-B[0][1]));let q=0
+      const xx=k=>A[k][0]+(B[k][0]-A[k][0])*t,zz=k=>A[k][2]+(B[k][2]-A[k][2])*t
+      while(q<A.length-2&&x>xx(q+1))q++
+      const u=kep((x-xx(q))/((xx(q+1)-xx(q))||1));return zz(q)+(zz(q+1)-zz(q))*u}
 // dựng đầu trần (da, tai, mắt, mũi, môi, lông mày). Trả lại hình để đội tóc, mũ
 export const dungDau=(g,o,ct=2)=>{
   o={tuoi:2,da:'#dba67e',...o};const H=dangDau(o),da=mauCua(o.da),hong=pha(da,'#d8543c',.34),toi=dam(pha(da,'#8a4a2c',.28),.86)
@@ -282,15 +288,7 @@ export const dungDau=(g,o,ct=2)=>{
       g.luoi(5,nn,(i,j)=>{const a=j/nn*2*PI,c=Math.cos(a),q=Math.sin(a),w=c<0?.72:1,y=c*.0315*R[i],z=q*.0185*w*R[i]-.004;return[s*O[i]*(c<-.6?.7:1),y,z]},(p,i)=>i<2?pha(hong,toi,.6):i===2?hong:m2,{kin:true,huong:[s,0,0]}))
   }
   // ----- lấy độ sâu thật của lưới vừa dựng, để nét mặt bám sát da ở mọi mức chi tiết
-  const F=ct>2?H.F:(()=>{
-    const L=[];const Y=hang,X=cot.filter(a=>a<1.3)
-    // dò trên lưới: tìm ô chứa (x,y) rồi nội suy hai chiều
-    for(let i=1;i<Y.length;i++)L.push(X.map(a=>S(a,Y[i])))
-    return(x,y)=>{x=Math.abs(x);let i=0;while(i<L.length-2&&y<L[i+1][0][1])i++
-      const A=L[i],B=L[i+1],t=kep((A[0][1]-y)/(A[0][1]-B[0][1]));let q=0
-      const xx=k=>A[k][0]+(B[k][0]-A[k][0])*t,zz=k=>A[k][2]+(B[k][2]-A[k][2])*t
-      while(q<A.length-2&&x>xx(q+1))q++
-      const u=kep((x-xx(q))/((xx(q+1)-xx(q))||1));return zz(q)+(zz(q+1)-zz(q))*u}})()
+  const F=ct>2?H.F:doSau(hang.slice(1).map(y=>cot.filter(a=>a<1.3).map(a=>S(a,y))))
   H.Fs=F
   if(ct===0){
     // ở xa chỉ cần chấm mắt, vệt lông mày và môi

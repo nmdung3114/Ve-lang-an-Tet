@@ -22,10 +22,10 @@ Sinh từ \`nha_cho_so.js\` bằng \`node bang_nha_cho.mjs\`; sửa số liệu 
 - Trên phố Chợ Gạo, bên trái là phía bắc, bên phải là phía nam. Trái, phải tính theo chiều đi s tăng. Cửa ghi theo mắt người đứng ngoài đường nhìn vào.
 - Bề ngang nhà ước theo ảnh đường làng và mái trên ảnh vệ tinh, sai số khoảng 1 m. Số tầng, màu, cửa đọc từ ảnh.
 - Chữ trên biển là chữ chung chung tự nghĩ, giữ màu và cỡ biển như ảnh; không chép tên tiệm, số điện thoại, hãng.
-- Tiệm Trang Đương và phở Đăng (bên phải, s 1616 - 1632) dựng riêng ở \`nga_tu.js\`, không nằm trong bảng.
+- Tiệm Trang Đương và phở Đăng (bên trái, góc đông bắc ngã tư, s 1641 - 1664) dựng riêng ở \`nga_tu.js\`, không nằm trong bảng.
 - Nhà ghi "không có ảnh chính diện" là đoán, chỉ đúng chỗ và cỡ mái.
 
 `
-for (const [ten, loc] of [['Bên trái, từ cầu mương tới ngã tư', n => n.S < 0 && n.s0 < 1634], ['Bên trái, qua ngã tư', n => n.S < 0 && n.s0 > 1634 && n.s0 < 2000], ['Bên phải, từ ngã ba Đền Đông tới ngã tư', n => n.S > 0 && n.s0 < 1634], ['Bên phải, qua ngã tư', n => n.S > 0 && n.s0 > 1634 && n.s0 < 2000], ['Đường cạnh Đền Đông (tuyến 3), bên trái', n => n.S < 0 && n.s0 > 2000], ['Đường cạnh Đền Đông (tuyến 3), bên phải', n => n.S > 0 && n.s0 > 2000]]) ra += `## ${ten}\n\n${dau}\n${NHA.filter(loc).map(dong).join('\n')}\n\n`
+for (const [ten, loc] of [['Bên trái, từ cầu mương tới ngã tư', n => n.S < 0 && n.s0 < 1634], ['Bên trái, qua ngã tư', n => n.S < 0 && n.s0 > 1634 && n.s0 < 2000], ['Bên phải, từ ngã ba Đền Đông tới ngã tư', n => n.S > 0 && n.s0 < 1634], ['Bên phải, qua ngã tư', n => n.S > 0 && n.s0 > 1634 && n.s0 < 2000], ['Đường cạnh Đền Đông (tuyến 3), bên trái', n => n.S < 0 && n.s0 > 2000 && n.s0 < 5000], ['Đường cạnh Đền Đông (tuyến 3), bên phải', n => n.S > 0 && n.s0 > 2000 && n.s0 < 5000], ['Đầu đường lên trường cấp 2 (tuyến 6)', n => n.s0 >= 5000]]) ra += `## ${ten}\n\n${dau}\n${NHA.filter(loc).map(dong).join('\n')}\n\n`
 writeFileSync(new URL('./BANG-NHA-CHO.md', import.meta.url), ra)
 console.log(NHA.length, 'nha')
